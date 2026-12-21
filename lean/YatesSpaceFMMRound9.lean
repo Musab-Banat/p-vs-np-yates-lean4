@@ -19,11 +19,11 @@ namespace YatesSpaceFMMRound9
 /-! ## Helper: Cross-multiplied rational comparison on non-negative integers -/
 
 /-- Exact rational comparison `a / b < c / d` via cross-multiplication `a * d < c * b`. -/
-def ratLt (a b c d : Nat) : Prop :=
+abbrev ratLt (a b c d : Nat) : Prop :=
   a * d < c * b
 
 /-- Exact rational comparison `a / b ≤ c / d` via cross-multiplication `a * d ≤ c * b`. -/
-def ratLe (a b c d : Nat) : Prop :=
+abbrev ratLe (a b c d : Nat) : Prop :=
   a * d ≤ c * b
 
 /-! ## Helper: Chunked small powers for kernel-friendly exact reduction -/
