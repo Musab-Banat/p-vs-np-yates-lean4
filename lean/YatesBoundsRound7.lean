@@ -206,7 +206,7 @@ theorem maj3_odd_total  : oddTotal = 4 := by rfl
 theorem maj3_even_count : evenMaj3Count = 3 := by rfl
 theorem maj3_odd_count  : oddMaj3Count = 1 := by rfl
 
-theorem maj3_bias_diff : evenMaj3Count - oddMaj3Count = 2 := by omega
+theorem maj3_bias_diff : evenMaj3Count - oddMaj3Count = 2 := by rfl
 
 /-- Cross-multiplied form of `(3 - 1) / 4 = 1 / 2` (difference between even and odd). -/
 theorem maj3_bias_between_even_odd :
