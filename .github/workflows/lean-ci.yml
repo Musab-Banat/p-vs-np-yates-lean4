@@ -20,8 +20,10 @@ jobs:
           set -euo pipefail
           for f in lean/YatesBoundsRound7.lean lean/YatesMAJ4Round8.lean lean/YatesSpaceFMMRound9.lean; do
             echo "=== $f ==="
-            OUT="$(lean "$f" 2>&1)"
+            RC=0
+            OUT="$(lean "$f" 2>&1)" || RC=$?
             echo "$OUT"
+            if [ "$RC" -ne 0 ]; then exit "$RC"; fi
             if echo "$OUT" | grep -Eq 'sorryAx|ofReduceBool|trustCompiler'; then
               echo "FAIL: Forbidden axiom in $f!" >&2
               exit 1
