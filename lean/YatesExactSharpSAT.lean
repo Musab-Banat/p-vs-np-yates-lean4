@@ -41,8 +41,10 @@ theorem state_bound {ι α : Type*} (C : Finset ι) (U : Finset α)
   · calc
       ∏ i ∈ C, D i ≤ ∏ i ∈ C, 3 ^ u i := by
         apply Finset.prod_le_prod
-        intro i hi
-        exact le_trans (hD i hi) (add_two_le_three_pow (hu i hi))
+        · intro _ _
+          exact Nat.zero_le _
+        · intro i hi
+          exact le_trans (hD i hi) (add_two_le_three_pow (hu i hi))
       _ = 3 ^ (∑ i ∈ C, u i) := by
         rw [Finset.prod_pow_eq_pow_sum]
   · exact Nat.pow_le_pow_right (by decide : 0 < 3) hsum
@@ -65,7 +67,7 @@ theorem state_bound_m_le_two {ι α : Type*} (C : Finset ι) (U : Finset α)
     (hcard : C.card ≤ r * U.card) :
     (∏ i ∈ C, D i) ≤ 2 ^ (r * U.card) := by
   calc
-    ∏ i ∈ C, D i ≤ ∏ _i ∈ C, 2 := Finset.prod_le_prod (fun i hi => hD i hi)
+    ∏ i ∈ C, D i ≤ ∏ _i ∈ C, 2 := Finset.prod_le_prod (fun _ _ => Nat.zero_le _) (fun i hi => hD i hi)
     _ = 2 ^ C.card := Finset.prod_const 2
     _ ≤ 2 ^ (r * U.card) := Nat.pow_le_pow_right (by decide : 0 < 2) hcard
 
@@ -186,5 +188,15 @@ theorem yatesND_eq_directND (dims : List ℕ) (ys : Weights R dims)
     rw [mul_assoc, mul_left_comm (kernelND ds ys rs ts)]
 
 end Yates
+
+/-! ## 3. Local Axiom Audit Commands (run via `lake env lean`) -/
+
+#print axioms state_bound
+#print axioms state_bound_le
+#print axioms state_bound_m_le_two
+#print axioms maj3_local_plus_cross_iff
+#print axioms maj3_local_plus_cross_indicator
+#print axioms yates_prefix_suffix_correctness
+#print axioms yatesND_eq_directND
 
 end YatesExactSharpSAT
