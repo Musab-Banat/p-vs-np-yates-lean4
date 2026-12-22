@@ -123,6 +123,27 @@ theorem Msw_match_1_2 :
 def oracleVerts (n p q : Nat) : Nat := n * (2 + 36 * p + 24 * q)
 theorem oracleVerts_K33_1_1 : oracleVerts 3 1 1 = 186 := rfl
 
+theorem bCleared_forall (s : Int) : bCleared s = 0 := by
+  unfold bCleared wDen wNum bHalfNum
+  grind
+
+theorem aCleared_eq_diag_forall (s : Int) : aCleared s = aDiagNum s := by
+  unfold aCleared aDiagNum wDen wNum bHalfNum
+  grind
+
+theorem cCleared_eq_diag_forall (s : Int) : cCleared s = cDiagNum s := by
+  unfold cCleared cDiagNum wDen wNum bHalfNum
+  grind
+
+theorem Msw_match_forall (s w : Int) :
+    Mat2.mul (Mat2.add (Mat2.smul s Mat2.id) M1)
+      (Mat2.mul (Mat2.add (Mat2.smul w Mat2.id) M2)
+                (Mat2.add (Mat2.smul s Mat2.id) M1))
+    = ⟨aPoly s w, bPoly s w, bPoly s w, cPoly s w⟩ := by
+  unfold M1 M2 Mat2.mul Mat2.add Mat2.smul Mat2.id aPoly bPoly cPoly
+  simp only [Mat2.mk.injEq]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> grind
+
 #print axioms M1_symm
 #print axioms M2_symm
 #print axioms M1_det
@@ -146,5 +167,9 @@ theorem oracleVerts_K33_1_1 : oracleVerts 3 1 1 = 186 := rfl
 #print axioms cCleared_eq_diag_s2
 #print axioms Msw_match_1_2
 #print axioms oracleVerts_K33_1_1
+#print axioms bCleared_forall
+#print axioms aCleared_eq_diag_forall
+#print axioms cCleared_eq_diag_forall
+#print axioms Msw_match_forall
 
 end YatesBip3Reg
