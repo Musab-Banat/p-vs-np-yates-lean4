@@ -496,3 +496,21 @@
   - `YatesSpaceFMMRound9.lean` (مع الإبقاء على `abbrev ratLt` و`abbrev ratLe`) — جميع المتراجحات الأربع (`53/72 < ω/3 < 304/369` و`53/24 < ω < 304/123`) مؤكَّدة بـ `Fraction` في Python (`True`).
   - `YatesMcDiarmidRound11.lean` — استبدال جميع مواضع `2371552` / `2.371552`.
 - **حزمة الرفع الجاهزة لـ `CI #6`:** `p_vs_np_round34_ci6_ready.zip` (تضم `lean/YatesK33MajMajRound33.lean` + `lean/YatesSpaceFMMRound9.lean` + `lean/YatesMcDiarmidRound11.lean` + `README.md` + `LEMMAS_VERIFIED.md`). الملفات الثلاثة المعدَّلة/الجديدة **`UNCOMPILED`** محليًا حتى تشغيل `CI #6`.
+
+
+## الجولة 35 — بوابة الفحص الساكن الإلزامي قبل الرفع (`Layer-1`) و`MANIFEST.sha256` (2026-12-22)
+
+- **التصريح الصريح:** لم أثبت المسألة.
+- **حالة CI الحية (`Musab-Banat/p-vs-np-yates-lean4`):** لا يزال آخر تشغيل أخضر **`#5`** (`success`، `8065fee3ba`).
+- **نتيجة البوابة الساكنة (تجريد تعليقات `--` و`/- ... -/` + قائمة الحظر الكاملة + `100% #print axioms` + أفخاخ Lean `4.36.0`):** **`PASS`** على ملفات حزمة `CI #6` الثلاثة (`YatesK33MajMajRound33.lean`، `YatesSpaceFMMRound9.lean`، `YatesMcDiarmidRound11.lean`) — `0` رموز محظورة، `0` `def ratLt/ratLe`، `0` `#print axioms` مفقودة، و`MANIFEST.sha256` مولَّد محليًا. تبقى الملفات الثلاثة **`UNCOMPILED`** حتى دفع `p_vs_np_round34_ci6_ready.zip` ونجاح `CI #6`.
+
+
+## الجولة 36 — `#SAT` الدقيق على بيان بيترسن (`V=10, E=15, girth=5`, قراءة `2`, تداخل `≤1`) (2026-12-22)
+
+- **التصريح الصريح:** لم أثبت المسألة.
+- **حالة CI الحية (`Musab-Banat/p-vs-np-yates-lean4`):** **`CI #6` (`completed | success`، `b5fea41098`)**.
+- **الملف الجديد (`UNCOMPILED`، `Layer-1 PASS`):** `YatesPetersenMajMajRound36.lean` (`18` مبرهنة، `18/18` `#print axioms`، `0 omega`، `0` رموز محظورة، `sha256=b5d7f27f80d7`).
+- **مدرج `#SAT` الدقيق لـ `SYM_10 ∘ MAJ_3` على بيان بيترسن (`2^15 = 32,768` إسنادًا):**
+  - `[332, 1200, 2460, 4160, 5400, 5664, 5400, 4160, 2460, 1200, 332]`
+  - `AND_10 ∘ MAJ_3 = 332` | `MAJ_10(≥6) ∘ MAJ_3 = 13,552` (`0.413574`) | `MAJ_10(≥5) ∘ MAJ_3 = 19,216` (`0.586426`) | `PARITY_10 ∘ MAJ_3 = 16,384` (توازن دقيق `1/2`).
+  - تماثل الذات الثنائي `h_k = h_{10-k}` مُتحقَّق منه بالكامل حسابيًا وبصيغة `rfl` في Lean.
