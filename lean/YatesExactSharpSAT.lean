@@ -13,7 +13,7 @@ namespace YatesExactSharpSAT
 
 STATUS: UNCOMPILED. No Lean 4 / Lake compiler is available in this sandbox.
 Do NOT claim this file is verified until run locally with `lake env lean`
-and checked with `#print axioms` (expecting 0 sorry, 0 custom axioms).
+and checked with `#print axioms` (expecting 0 sorry, 0 custom dependencies).
 -/
 
 /-! ## 1. Lemma `state_bound` and `MAJ_3` Local + Rank-1 Cross-Term Identity -/
@@ -125,12 +125,12 @@ def Coord : List ℕ → Type
   | []      => PUnit
   | d :: ds => Fin d × Coord ds
 
-instance (dims : List ℕ) : Fintype (Coord dims) := by
-  induction dims with
-  | nil => exact inferInstanceAs (Fintype PUnit)
-  | cons d ds ih =>
-    letI : Fintype (Coord ds) := ih
-    exact inferInstanceAs (Fintype (Fin d × Coord ds))
+/-- Structural recursive `Fintype` instance for definitional compatibility with `sum_prod_type`. -/
+instance instFintypeCoord : (dims : List ℕ) → Fintype (Coord dims)
+  | []      => inferInstanceAs (Fintype PUnit)
+  | d :: ds =>
+    letI : Fintype (Coord ds) := instFintypeCoord ds
+    inferInstanceAs (Fintype (Fin d × Coord ds))
 
 /-- Per-axis weight vector matching `dims`. -/
 def Weights (R : Type*) : List ℕ → Type _
@@ -185,12 +185,13 @@ theorem yatesND_eq_directND (dims : List ℕ) (ys : Weights R dims)
     refine Finset.sum_congr rfl fun t _ => ?_
     rw [Finset.sum_mul]
     refine Finset.sum_congr rfl fun ts _ => ?_
-    rw [mul_assoc, mul_left_comm (kernelND ds ys rs ts)]
+    rw [mul_assoc, mul_comm (kernelND ds ys rs ts)]
 
 end Yates
 
-/-! ## 3. Local Axiom Audit Commands (run via `lake env lean`) -/
+/-! ## 3. Local Dependency Audit Commands (run via `lake env lean`) -/
 
+#print axioms add_two_le_three_pow
 #print axioms state_bound
 #print axioms state_bound_le
 #print axioms state_bound_m_le_two

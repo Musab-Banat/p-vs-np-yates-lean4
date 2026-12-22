@@ -220,6 +220,18 @@ theorem k5_maj4Zero_in_bounds (p m : Int)
     20 ≤ 5 * 40 + 18 * (p - m) ∧ 5 * 40 + 18 * (p - m) ≤ 380 := by
   omega
 
+
+#print axioms maj4Zero_var_reduced
+#print axioms covCross64_maj4Plus
+#print axioms covCross64_maj4Zero
+#print axioms two_covCross64_eq_18
+#print axioms maj4Zero_lower_reduced
+#print axioms maj4Zero_upper_reduced
+#print axioms k5_maj4Zero_all_plus_reduced
+#print axioms k5_maj4Zero_all_minus_reduced
+#print axioms k5_maj4Zero_balanced_reduced
+#print axioms k5_maj4Zero_mixed_7_3_reduced
+
 end YatesMAJ4Round8
 
 #print axioms YatesMAJ4Round8.inputs4_length
