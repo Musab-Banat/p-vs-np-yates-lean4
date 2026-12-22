@@ -72,3 +72,10 @@ This repository is strictly dedicated to the P vs NP / Yates `#SAT` / `CAPP` res
 - **سلامة `YatesSpaceFMMRound9.lean`:** مؤكَّد استخدام `abbrev ratLt` و`abbrev ratLe` (توليف `Decidable` سليم في Lean `4.36.0`) مع خلوّ جميع ملفات الجولات 9–18 (`242` إعلان `#print axioms`) من `sorryAx` و`native_decide` و`_native.` و`ofReduceBool` و`trustCompiler`.
 - **أسّ ضرب المصفوفات المحدَّث (Alman et al., SODA 2025):** **`ω < 2.371339`** (بدل القيمة القديمة `2.371552`، بتحسّن `Δω = -0.000213`).
   - `ω/3`: من `0.790517` إلى **`0.790446`** | `ω/2`: من `1.185776` إلى **`1.185669`**.
+
+---
+
+## Authorship & AI Assistance Disclosure
+
+- **Author:** Mus'ab Banat (Independent Researcher, ORCID: [0000-0001-9132-3849](https://orcid.org/0000-0001-9132-3849)).
+- **AI Assistance Disclosure:** This repository and its accompanying documentation were developed by the sole human author with documented assistance from AI coding and mathematical-research assistants (*Google Antigravity* and *Google Gemini*) for code/script drafting, Lean 4 proof-tactic exploration, verification automation, and manuscript preparation. All mathematical claims, scope boundaries, limitations, and formal kernel audits are explicitly separated and independently reviewed.
