@@ -64,3 +64,11 @@ Compiled cleanly via 2-pass LuaLaTeX (6 pages, 350,170 bytes, 0 errors, 0 undefi
 
 ## Isolation & Ownership Notice
 This repository is strictly dedicated to the P vs NP / Yates `#SAT` / `CAPP` research track and is completely isolated from `Musab-Banat/bsd-higher-rank-lean4`, `Musab-Banat/ns-comoving-leray-lean4`, and `Musab-Banat/hodge-lean4`.
+
+## تحديث التدقيق النقدي (Red-Team) — 2026-12-22
+
+- **التصريح الصريح:** لم أثبت المسألة (مسألة `P` مقابل `NP` لا تزال مفتوحة).
+- **حالة CI الحية:** التشغيل **`#5`** (`completed | success` على فرع `main`، الالتزام `8065fee3ba`، `2026-12-22T13:41:41Z` — الجولات 10–18 + `axiom audits`، `12/12` ملف `.lean` خضراء في `lean/`، تلاه `3524f52da3` لإضافة `LEMMAS_VERIFIED.md`).
+- **سلامة `YatesSpaceFMMRound9.lean`:** مؤكَّد استخدام `abbrev ratLt` و`abbrev ratLe` (توليف `Decidable` سليم في Lean `4.36.0`) مع خلوّ جميع ملفات الجولات 9–18 (`242` إعلان `#print axioms`) من `sorryAx` و`native_decide` و`_native.` و`ofReduceBool` و`trustCompiler`.
+- **أسّ ضرب المصفوفات المحدَّث (Alman et al., SODA 2025):** **`ω < 2.371339`** (بدل القيمة القديمة `2.371552`، بتحسّن `Δω = -0.000213`).
+  - `ω/3`: من `0.790517` إلى **`0.790446`** | `ω/2`: من `1.185776` إلى **`1.185669`**.
