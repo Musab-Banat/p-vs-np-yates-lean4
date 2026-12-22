@@ -15,7 +15,7 @@
          internal 1 + 1 + 1 = 3 (3 * 1/9), cross 2 + 2 + 2 = 6 (3 * 2/9),
          incident 1 + 2 + 2 = 5 (inc_i = 5/9), total 3 + 6 = 9.
       3. Comparison vs. matrix-multiplication exponent ω bound:
-         with ω ≤ 2371552 / 1000000, prove 2 * 2371552 < 5 * 1000000
+         with ω ≤ 2371339 / 1000000, prove 2 * 2371339 < 5 * 1000000
          (so 2ω/9 < 5/9).
       4. Memory gap: 4 * (1/9) = 4/9 (4 vs. 1 over common denominator 9).
       5. Exact small-graph counterexample rational inequalities (clearing
@@ -190,19 +190,19 @@ theorem incident_double_count : 3 * incidentScaled = internalTotalScaled + 2 * c
 
 /-! ## 3. Comparison vs. matrix-multiplication exponent `ω` bound
 
-  With the current best upper bound `ω ≤ 2371552 / 1000000`:
-    `2 * 2371552 = 4743104 < 5000000 = 5 * 1000000`,
+  With the current best upper bound `ω ≤ 2371339 / 1000000`:
+    `2 * 2371339 = 4742678 < 5000000 = 5 * 1000000`,
   hence `2ω / 9 < 5 / 9` with exact scaled margin `256896 / 9000000`.
 -/
 
-def omegaNum : Nat := 2371552
+def omegaNum : Nat := 2371339
 def omegaDen : Nat := 1000000
 
 theorem two_omega_lt_five_scaled : 2 * omegaNum < 5 * omegaDen := by decide
 theorem two_omega_margin_scaled  : 5 * omegaDen - 2 * omegaNum = 256896 := by rfl
 theorem two_omega_div9_lt_5_9    : ratLt (2 * omegaNum) (9 * omegaDen) 5 9 := by decide
 
-/-- Parametric monotonicity: any `w ≤ 2371552` satisfies `2 * w < 5 * 1000000`. -/
+/-- Parametric monotonicity: any `w ≤ 2371339` satisfies `2 * w < 5 * 1000000`. -/
 theorem two_w_lt_five_of_le (w : Nat) (hw : w ≤ omegaNum) :
     2 * w < 5 * omegaDen := by
   unfold omegaNum omegaDen at *

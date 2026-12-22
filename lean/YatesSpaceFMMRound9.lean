@@ -52,7 +52,7 @@ theorem p3_10_eq : 3 ^ 10 = p3_10 := by rfl
     `δ_m4 = log2(3)/6 ∈ (19/72,  65/246)` (coarse: `(1/4, 4/15)`)
   For Williams (2005) FMM split-and-list with matrix multiplication exponent `ω`:
     Running time exponent `ω/3` beats `1 - δ_m` iff `ω < 3 - 3 * δ_m`.
-    Using `ω_cur = 2371552 / 1000000`:
+    Using `ω_cur = 2371339 / 1000000`:
       - `m = 4`: `ω_m4* = 3 - log2(3)/2 ∈ (181/82, 53/24)` (`< ω_cur`, `> 2`)
       - `m = 3`: `ω_m3* = 3 - log2(3)/3 ∈ (304/123, 89/36)` (`> ω_cur`, `< 3`)
 -/
@@ -91,8 +91,8 @@ theorem delta_m3_lt_delta_m4_strict : ratLt 65 369 19 72 := by decide
 -- Parametric separation: for any positive scaled `x`, `x/9 < x/6` (cross-multiplied)
 theorem div9_lt_div6_param (x : Int) (hx : 0 < x) : 6 * x < 9 * x := by omega
 
--- Current FMM exponent `ω_cur = 2371552 / 1000000`
-def omegaCurNum : Nat := 2371552
+-- Current FMM exponent `ω_cur = 2371339 / 1000000`
+def omegaCurNum : Nat := 2371339
 def omegaCurDen : Nat := 1000000
 
 -- Dual pathwidth DP `1 - δ_m` vs. Williams (2005) FMM split-and-list `ω/3`
