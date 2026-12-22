@@ -181,7 +181,7 @@
 - **التصريح الصريح:** لم أثبت المسألة.
 - **حالة GitHub CI الحية (`Musab-Banat/p-vs-np-yates-lean4`):** التشغيل **`#4`** (`completed`, `success`) على `main` (`f4430a6d30`, `2026-12-21T15:49:55Z`). الملفات المرفوعة على `main/lean/`: `Phase2_TMRunner.lean`, `PvsNPPhase1.lean`, `YatesBoundsRound7.lean`, `YatesExactSharpSAT.lean`, `YatesMAJ4Round8.lean`, `YatesSpaceFMMRound9.lean` (مقارنة الأحجام محليًا مقابل `main`: `YatesSpaceFMMRound9.lean`: `13,778` مقابل `13,784` بايت (`-6`)؛ `YatesMAJ4Round8.lean`: `+388` بايت بسبب أسطر `#print axioms` المضافة؛ `YatesExactSharpSAT.lean`: `+138` بايت؛ `YatesBoundsRound7.lean`: `+2` بايت). لم تُولَّد ملفات `UNCOMPILED` جديدة التزاماً بأولوية تصفير التراكم المحلي.
 - **أهم مراجع `ECCC` و`LIPIcs` 2026 المقارَنة بورقة `yates_exact_sharp_sat_paper.tex`:**
-  1. **Yichuan Wang (`ECCC TR26-039`, مارس 2026):** خوارزمية `CAPP` حتمية بزمن $2^n/n^{\omega(1)}$ لدوائر $\oplus_2 \circ \mathrm{THR} \circ \mathrm{THR}$ و$\oplus_2 \circ \mathrm{SYM} \circ \mathrm{THR}$ بحجم $O(n^{2.5-\varepsilon})$ (قراءة غير محدودة، تقريب بخطأ مضاف $\delta$). المقارنة: نتيجتنا تعطي عدّاً دقيقاً `#SAT` بلا خطأ لفئة `SYM_k ∘ THR_m` محدودة القراءة.
+  1. **Lijie Chen, Avishay Tal, Yichuan Wang (`STOC 2026 / ECCC TR26-039`, مارس 2026):** خوارزمية `CAPP` حتمية بزمن $2^n/n^{\omega(1)}$ لدوائر $\oplus_2 \circ \mathrm{THR} \circ \mathrm{THR}$ و$\oplus_2 \circ \mathrm{SYM} \circ \mathrm{THR}$ بحجم $O(n^{2.5-\varepsilon})$ (قراءة غير محدودة، تقريب بخطأ مضاف $\delta$). المقارنة: نتيجتنا تعطي عدّاً دقيقاً `#SAT` بلا خطأ لفئة `SYM_k ∘ THR_m` محدودة القراءة.
   2. **Christian Reitwießner (`ECCC TR26-330`, نوفمبر 2026):** حدّ أعلى لحجم دوائر `THR ∘ THR` لحساب دالة Andreev يبلغ $(5/16 + o(1))n^2$ بوابة (أوزان صغيرة تعطي أيضاً `THR ∘ MAJ`).
   3. **Byramji, Dahiya, Lovett (`ECCC TR26-369`, ديسمبر 2026):** حدّ ارتباط مُحكم لدالة الأغلبية مع كثيرات الحدود منخفضة الدرجة على $\mathbb{F}_2$ (حلّ حدسية Viola من ICALP 2021).
   4. **Arenas, Broadrick, Liew, Van den Broeck (`arXiv:2612.32138`, 2026):** `d-DNNF` غير مغلقة كثيرياً تحت النفي ($O(n)$ مقابل $2^{\Omega(n)}$ حتى لـ DNNF عامة)، ما يستبعد اختزالات النفي الساذجة للعدّ الدقيق.
@@ -195,7 +195,7 @@
 - **التصريح الصريح:** لم أثبت المسألة.
 - **حالة GitHub CI الحية (`Musab-Banat/p-vs-np-yates-lean4`):** التشغيل **`#4`** (`success` على `main` عند الالتزام `f4430a6d30`).
 - **مزامنة محلية:** طُبِّق تصحيح `def -> abbrev` على `ratLt` و`ratLe` في `YatesSpaceFMMRound9.lean` محليًا فأصبح مطابقًا بايت-ببايت لنسخة `main` (`13,784` بايت، `match=True`). لم تُولَّد ملفات Lean `UNCOMPILED` جديدة.
-- **ملف جديد للورقة:** أُنشئ `paper_round31_related_work_patch.tex` لدمج مقارنة المراجع الستة المتحقَّق منها لعام 2026 (`Wang TR26-039`, `Reitwießner TR26-330`, `Byramji–Dahiya–Lovett TR26-369`, `Arenas et al. 2612.32138`, `Jain et al. SAT 2026.20`, `Cai & Young ITCS 2026.32`) في `yates_exact_sharp_sat_paper.tex` مع استبعاد المراجع غير المتحقَّق منها (`2612.34699`, `2612.35411`).
+- **ملف جديد للورقة:** أُنشئ `paper_round31_related_work_patch.tex` لدمج مقارنة المراجع الستة المتحقَّق منها لعام 2026 (`Chen–Tal–Wang TR26-039 (STOC 2026)`, `Reitwießner TR26-330`, `Byramji–Dahiya–Lovett TR26-369`, `Arenas et al. 2612.32138`, `Jain et al. SAT 2026.20`, `Cai & Young ITCS 2026.32`) في `yates_exact_sharp_sat_paper.tex` مع استبعاد المراجع غير المتحقَّق منها (`2612.34699`, `2612.35411`).
 
 
 ## الجولة 32 — فحص CI الحي ومعايرة حدود DP لعائلة `K_m` (قراءة `r=2` وتداخل `1`) (2026-12-22)

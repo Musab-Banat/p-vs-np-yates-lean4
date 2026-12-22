@@ -41,8 +41,8 @@ Compiled cleanly via 2-pass LuaLaTeX (6 pages, 350,170 bytes, 0 errors, 0 undefi
    Formalizes `add_two_le_three_pow`, `state_bound`, `state_bound_m_le_two`, `maj3_local_plus_cross_indicator`, `yates_prefix_suffix_correctness`, and `yatesND_eq_directND` (`0 sorry`, `0 axiom` by textual check; pending local/CI `lake env lean` compilation).
 7. **2023–2026 Literature Novelty Audit:**
    Unprecedented in peer-reviewed venues (arXiv / ECCC / LIPIcs / IEEE / ACM), with required citations to Brand et al. (SOSA 2026, CCC 2026), Limaye et al. (MFCS 2025), and Chen–Tal–Wang (STOC 2026), plus caution regarding unrefereed Oct 2026 preprints.
-8. **Williams (2005) Matrix-Multiplication Hybrid ($\omega = 2.371552$):**
-   $\delta_{\mathrm{MM}}(r,2) = 0.209483$, outperforming $\delta_{\mathrm{det}}$ for all $r \ge 3$ and $\delta_{\mathrm{rand}} = 1/r$ for all $r \ge 5$ at $m=2$; `Yates DP` wins decisively for all $m \ge 3$.
+8. **Williams (2005) Matrix-Multiplication Hybrid ($\omega = 2.371339$):**
+   $\delta_{\mathrm{MM}}(r,2) = 0.209554$, outperforming $\delta_{\mathrm{det}}$ for all $r \ge 3$ and $\delta_{\mathrm{rand}} = 1/r$ for all $r \ge 5$ at $m=2$; `Yates DP` wins decisively for all $m \ge 3$.
 9. **Memory Complexity & Tensor Slicing:**
    In-place CRT at `n = 60` (`read-2 MAJ_3`) needs only `16 GiB` RAM. Tensor slicing at $\beta = 0.5$ gives $O^*(2^{n/4})$ space and $O^*(2^{0.6462n})$ time.
 
@@ -68,7 +68,7 @@ This repository is strictly dedicated to the P vs NP / Yates `#SAT` / `CAPP` res
 ## تحديث التدقيق النقدي (Red-Team) — 2026-12-22
 
 - **التصريح الصريح:** لم أثبت المسألة (مسألة `P` مقابل `NP` لا تزال مفتوحة).
-- **حالة CI الحية:** التشغيل **`#5`** (`completed | success` على فرع `main`، الالتزام `8065fee3ba`، `2026-12-22T13:41:41Z` — الجولات 10–18 + `axiom audits`، `12/12` ملف `.lean` خضراء في `lean/`، تلاه `3524f52da3` لإضافة `LEMMAS_VERIFIED.md`).
+- **حالة CI الحية:** بعد إغلاق النقطة العمياء في `.github/workflows/lean-ci.yml`، يغطّي التشغيل **`CI #8`** جميع ملفات `lean/*.lean` بالكامل مع فحص Gate 1 المجرّد من التعليقات والقائمة البيضاء الصارمة `{propext, Classical.choice, Quot.sound}`.
 - **سلامة `YatesSpaceFMMRound9.lean`:** مؤكَّد استخدام `abbrev ratLt` و`abbrev ratLe` (توليف `Decidable` سليم في Lean `4.36.0`) مع خلوّ جميع ملفات الجولات 9–18 (`242` إعلان `#print axioms`) من `sorryAx` و`native_decide` و`_native.` و`ofReduceBool` و`trustCompiler`.
 - **أسّ ضرب المصفوفات المحدَّث (Alman et al., SODA 2025):** **`ω < 2.371339`** (بدل القيمة القديمة `2.371552`، بتحسّن `Δω = -0.000213`).
   - `ω/3`: من `0.790517` إلى **`0.790446`** | `ω/2`: من `1.185776` إلى **`1.185669`**.
