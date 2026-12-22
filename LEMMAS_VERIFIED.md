@@ -188,3 +188,311 @@
   5. **Jain et al. (`LIPIcs SAT 2026.20`, يوليو 2026):** خوارزميات جديدة لـ `Parity-SAT` والنسخ محدودة التكرار.
   6. **Cai & Young (`LIPIcs ITCS 2026.32`, يناير 2026):** نتائج تقارب مدار الإغلاق ومعكوس مبرهنة `Holant`.
 - **حالة التحقق من `arXiv:2612.34699` (دحض `#ETH`) و`arXiv:2612.35411`:** قيد الانتظار — لم تتوفر مقتطفات PDF مفهرسة أو تأكيد ثانوي عبر البحث هذا التشغيل، لذا لا يُعتمد أي ادعاء منهما في الورقة قبل قراءة النص الكامل وتدقيقه مستقلاً.
+
+
+## الجولة 31 — مزامنة `YatesSpaceFMMRound9.lean` ورقعة الأعمال ذات الصلة (2026-12-22)
+
+- **التصريح الصريح:** لم أثبت المسألة.
+- **حالة GitHub CI الحية (`Musab-Banat/p-vs-np-yates-lean4`):** التشغيل **`#4`** (`success` على `main` عند الالتزام `f4430a6d30`).
+- **مزامنة محلية:** طُبِّق تصحيح `def -> abbrev` على `ratLt` و`ratLe` في `YatesSpaceFMMRound9.lean` محليًا فأصبح مطابقًا بايت-ببايت لنسخة `main` (`13,784` بايت، `match=True`). لم تُولَّد ملفات Lean `UNCOMPILED` جديدة.
+- **ملف جديد للورقة:** أُنشئ `paper_round31_related_work_patch.tex` لدمج مقارنة المراجع الستة المتحقَّق منها لعام 2026 (`Wang TR26-039`, `Reitwießner TR26-330`, `Byramji–Dahiya–Lovett TR26-369`, `Arenas et al. 2612.32138`, `Jain et al. SAT 2026.20`, `Cai & Young ITCS 2026.32`) في `yates_exact_sharp_sat_paper.tex` مع استبعاد المراجع غير المتحقَّق منها (`2612.34699`, `2612.35411`).
+
+
+## الجولة 32 — فحص CI الحي ومعايرة حدود DP لعائلة `K_m` (قراءة `r=2` وتداخل `1`) (2026-12-22)
+
+- **التصريح الصريح:** لم أثبت المسألة.
+- **حالة CI الحية (`Musab-Banat/p-vs-np-yates-lean4`):** تقدّم إلى التشغيل الأخضر **`#5`** (`completed | success` على `main` عند **`8065fee3ba`**، `2026-12-22T13:41:41Z`)! لم تُولَّد ملفات Lean `UNCOMPILED` جديدة.
+- **تحقّق Python (`MAJ ∘ MAJ` بقراءة `r=2` وتداخل زوجي `≤ 1` على الرسم التام `K_m`):**
+  - `K_3` (`n=3`, `t=1`, `top=2`): `#SAT = 7 / 8` (`p = 0.875000`) | ذروة DP = `5` حالة مقابل `2^3 = 8`.
+  - `K_4` (`n=6`, `t=2`, `top=3`): `#SAT = 26 / 64` (`p = 0.406250`) | ذروة DP = `39` حالة مقابل `2^6 = 64`.
+  - `K_5` (`n=10`, `t=2`, `top=3`): `#SAT = 793 / 1024` (`p = 0.774414`) | ذروة DP = `162` حالة مقابل `2^{10} = 1024`.
+- **الاستخلاص الهيكلي (عائق مرفوض موثَّق):** تقليم الحالة عند العتبة `t` يضمن مطابقة تامة لـ `#SAT` (بخطأ صفر) ويقلّص الجدول مقارنةً بـ `2^n` عند `n = C(m,2)`، لكن الفضاء الأسوأ ينمو بـ `(t+1)^m = 2^{O(√n log n)}` (شبه أسّي في `n`، وليس كثير حدود) — لذا لا يكفي تقليم الدرجة الساذج لإغلاق فجوة `CAPP` الحتمية بزمن كثير الحدود عند `r=2` وتداخل `1`.
+
+
+## الجولة 33 — توزيع `#SAT` الدقيق لـ `K_{3,3}` و`K_{3,4}` (`YatesK33MajMajRound33.lean`) (2026-12-22)
+
+- **التصريح الصريح:** لم أثبت المسألة.
+- **حالة CI المرجعية (`Musab-Banat/p-vs-np-yates-lean4`):** التشغيل **`#5`** (`success`، `8065fee3ba`).
+- **ملف Lean جديد (`UNCOMPILED`):** `YatesK33MajMajRound33.lean` (`0 imports`, `0 sorry`, `0 omega`, `19` مبرهنة مع `#print axioms` كامل، بانتظار الرفع إلى CI):
+  - `K_{3,3}` (`n=9`، `t=2`): `[34, 60, 126, 72, 126, 60, 34]` (متناظر ذاتيًا)، `#SAT(≥ 4) = 220/512`، انحياز الزوجية `320 - 192 = 128 = 2^7`، ذروة DP = `222 < 512`.
+  - `K_{3,4}` (`n=12`، `t_L=t_R=2`): `[73, 217, 534, 576, 978, 810, 691, 217]`، `#SAT(≥ 4) = 2696/4096`، الزوجي = `2276`، الفردي = `1820`، ذروة DP = `787 < 4096`.
+
+
+## تحديث التدقيق النقدي (Red-Team) — مزامنة `Actions #5` و`ω < 2.371339` (2026-12-22)
+
+- **التصريح الصريح:** لم أثبت المسألة.
+- **مزامنة CI:** **`Actions #5`** (`completed | success` على `main`، الالتزام `8065fee3ba`، `2026-12-22T13:41:41Z` — الجولات 10–18 + `axiom audits`، `12/12` ملفًا أخضر).
+- **التحقق من البديهيات المحظورة:** `0` إصابات برمجية فعلية لـ `sorryAx` أو `native_decide` أو `_native.` أو `ofReduceBool` أو `trustCompiler` عبر ملفات الجولات 9–18 (`242` إعلان `#print axioms`). **ملاحظة شفافة:** واجهة GitHub العامة لا تعرض مخرج stdout الخام من سجل `Actions #5` دون رمز مصادقة، لذا يُسجَّل هنا الجرد الكامل لإعلانات `#print axioms` المصرح بها في الكود المصدري إلى حين لصق مخرج السجل الخام.
+- **تأكيد `YatesSpaceFMMRound9.lean`:** يحتوي على `abbrev ratLt` و`abbrev ratLe` (مطابق بايت-ببايت لـ `main`، `13,784` بايت).
+- **تحديث أسّ ضرب المصفوفات (`ω < 2.371339`، Alman et al., SODA 2025 بدل `2.371552`):**
+  - `Δω = -0.000213`.
+  - `ω/3`: `0.790517` -> **`0.790446`** | `ω/2`: `1.185776` -> **`1.185669`**.
+  - عتبة المقارنة `1 - (3 - ω)/r`:
+    - `r=2`: `0.685776` -> **`0.685669`**
+    - `r=3`: `0.790517` -> **`0.790446`**
+    - `r=4`: `0.842888` -> **`0.842835`**
+    - `r=5`: `0.874310` -> **`0.874268`**
+- **العوائق المرفوضة (كي لا تُكرَّر):**
+  - `def ratLt/ratLe` بدل `abbrev`: **مرفوض** — يفشل توليف `Decidable` في Lean `4.36.0` (أُصلح في الالتزام `45087577dd`).
+  - تطبيق `omega` على تعريفات معتمة في `YatesBoundsRound7.lean`: **مرفوض** — لا يفكّك `def` غير الاختزالية (أُصلح بـ `rfl` في الالتزام `e36a3fb00c`).
+  - اعتماد ادعاءات `ω ≤ 9/4` غير المحكَّمة (أكتوبر 2026): **مرفوض** — يُعتمد فقط الحدّ المحكَّم `ω < 2.371339` (Alman et al., SODA 2025).
+
+### جرد إعلانات `#print axioms` الكامل للجولات 9–18 (`242` إعلانًا)
+- **`YatesSpaceFMMRound9.lean`** (67 إعلان):
+  - `#print axioms YatesSpaceFMMRound9.p2_10_eq`
+  - `#print axioms YatesSpaceFMMRound9.p3_5_eq`
+  - `#print axioms YatesSpaceFMMRound9.p3_10_eq`
+  - `#print axioms YatesSpaceFMMRound9.log2_3_gt_1_pow`
+  - `#print axioms YatesSpaceFMMRound9.log2_3_lt_2_pow`
+  - `#print axioms YatesSpaceFMMRound9.log2_3_gt_3_2_pow`
+  - `#print axioms YatesSpaceFMMRound9.log2_3_lt_8_5_pow`
+  - `#print axioms YatesSpaceFMMRound9.log2_3_gt_19_12_pow`
+  - `#print axioms YatesSpaceFMMRound9.log2_3_lt_65_41_pow`
+  - `#print axioms YatesSpaceFMMRound9.log2_3_gt_84_53_pow`
+  - `#print axioms YatesSpaceFMMRound9.log2_3_chain_3_2_lt_19_12`
+  - `#print axioms YatesSpaceFMMRound9.log2_3_chain_19_12_lt_84_53`
+  - `#print axioms YatesSpaceFMMRound9.log2_3_chain_84_53_lt_65_41`
+  - `#print axioms YatesSpaceFMMRound9.log2_3_chain_65_41_lt_8_5`
+  - `#print axioms YatesSpaceFMMRound9.log2_3_chain_8_5_lt_2_1`
+  - `#print axioms YatesSpaceFMMRound9.delta_m3_lo_chain_1`
+  - `#print axioms YatesSpaceFMMRound9.delta_m3_lo_chain_2`
+  - `#print axioms YatesSpaceFMMRound9.delta_m3_mid_gap`
+  - `#print axioms YatesSpaceFMMRound9.delta_m3_hi_chain`
+  - `#print axioms YatesSpaceFMMRound9.delta_m4_lo_chain_1`
+  - `#print axioms YatesSpaceFMMRound9.delta_m4_lo_chain_2`
+  - `#print axioms YatesSpaceFMMRound9.delta_m4_mid_gap`
+  - `#print axioms YatesSpaceFMMRound9.delta_m4_hi_chain`
+  - `#print axioms YatesSpaceFMMRound9.delta_m3_lt_delta_m4_strict`
+  - `#print axioms YatesSpaceFMMRound9.div9_lt_div6_param`
+  - `#print axioms YatesSpaceFMMRound9.fmm_ideal_beats_m4_upper`
+  - `#print axioms YatesSpaceFMMRound9.m4_exp_bracket_ordered`
+  - `#print axioms YatesSpaceFMMRound9.m4_upper_beats_fmm_cur`
+  - `#print axioms YatesSpaceFMMRound9.fmm_cur_beats_m3_upper`
+  - `#print axioms YatesSpaceFMMRound9.m3_exp_bracket_ordered`
+  - `#print axioms YatesSpaceFMMRound9.m3_upper_lt_brute_force`
+  - `#print axioms YatesSpaceFMMRound9.omega_star_m4_gt_2`
+  - `#print axioms YatesSpaceFMMRound9.omega_star_m4_ordered`
+  - `#print axioms YatesSpaceFMMRound9.omega_star_m4_lt_cur`
+  - `#print axioms YatesSpaceFMMRound9.omega_star_m3_gt_cur`
+  - `#print axioms YatesSpaceFMMRound9.omega_star_m3_ordered`
+  - `#print axioms YatesSpaceFMMRound9.omega_star_m3_lt_3`
+  - `#print axioms YatesSpaceFMMRound9.st_exp_m3_num12`
+  - `#print axioms YatesSpaceFMMRound9.st_exp_m4_num12`
+  - `#print axioms YatesSpaceFMMRound9.st_exp_poly_num12`
+  - `#print axioms YatesSpaceFMMRound9.st_exp_order_poly_lt_m3_lt_m4`
+  - `#print axioms YatesSpaceFMMRound9.st_time_saving_m4_gt_m3`
+  - `#print axioms YatesSpaceFMMRound9.st_product_m3_lt_m4`
+  - `#print axioms YatesSpaceFMMRound9.m4_st_exp_lt_poly_n12`
+  - `#print axioms YatesSpaceFMMRound9.m4_st_exp_lt_poly_n24`
+  - `#print axioms YatesSpaceFMMRound9.m4_st_exp_lt_poly_n48`
+  - `#print axioms YatesSpaceFMMRound9.m4_st_exp_lt_poly_n72`
+  - `#print axioms YatesSpaceFMMRound9.m4_st_exp_gt_poly_n76`
+  - `#print axioms YatesSpaceFMMRound9.m3_st_exp_lt_poly_n12`
+  - `#print axioms YatesSpaceFMMRound9.m3_st_exp_lt_poly_n36`
+  - `#print axioms YatesSpaceFMMRound9.m3_st_exp_lt_poly_n72`
+  - `#print axioms YatesSpaceFMMRound9.m3_st_exp_lt_poly_n120`
+  - `#print axioms YatesSpaceFMMRound9.m3_st_exp_gt_poly_n126`
+  - `#print axioms YatesSpaceFMMRound9.time_m4_lt_m3_n12`
+  - `#print axioms YatesSpaceFMMRound9.space_m3_lt_m4_n12`
+  - `#print axioms YatesSpaceFMMRound9.seed_exponent_add_param`
+  - `#print axioms YatesSpaceFMMRound9.seed_caseA_tie_k16`
+  - `#print axioms YatesSpaceFMMRound9.seed_caseA_win_k17`
+  - `#print axioms YatesSpaceFMMRound9.seed_caseA_win_k20`
+  - `#print axioms YatesSpaceFMMRound9.seed_caseB_fail_k29`
+  - `#print axioms YatesSpaceFMMRound9.seed_caseB_win_k30`
+  - `#print axioms YatesSpaceFMMRound9.seed_caseB_win_k32`
+  - `#print axioms YatesSpaceFMMRound9.seed_caseC_fail_k11`
+  - `#print axioms YatesSpaceFMMRound9.seed_caseC_win_k12`
+  - `#print axioms YatesSpaceFMMRound9.seed_caseC_win_k16`
+  - `#print axioms YatesSpaceFMMRound9.cond_exp_overhead_win_k20`
+  - `#print axioms YatesSpaceFMMRound9.cond_exp_seed_budget_param`
+- **`YatesMAJ5Round10.lean`** (72 إعلان):
+  - `#print axioms YatesMAJ5Round10.inputs5_length`
+  - `#print axioms YatesMAJ5Round10.maj5_sum_eq`
+  - `#print axioms YatesMAJ5Round10.maj5_sumSq_eq`
+  - `#print axioms YatesMAJ5Round10.maj5_c1Num_eq`
+  - `#print axioms YatesMAJ5Round10.maj5_c2Num_eq`
+  - `#print axioms YatesMAJ5Round10.maj5_c3Num_eq`
+  - `#print axioms YatesMAJ5Round10.maj5_c4Num_eq`
+  - `#print axioms YatesMAJ5Round10.maj5_c5Num_eq`
+  - `#print axioms YatesMAJ5Round10.maj5_c1_reduced`
+  - `#print axioms YatesMAJ5Round10.maj5_c3_reduced_abs`
+  - `#print axioms YatesMAJ5Round10.maj5_c5_reduced`
+  - `#print axioms YatesMAJ5Round10.maj5_w1_num64`
+  - `#print axioms YatesMAJ5Round10.maj5_w3_num64`
+  - `#print axioms YatesMAJ5Round10.maj5_w5_num64`
+  - `#print axioms YatesMAJ5Round10.maj5_w3_reduced`
+  - `#print axioms YatesMAJ5Round10.maj5_parseval_64`
+  - `#print axioms YatesMAJ5Round10.maj5_parseval_eq_one`
+  - `#print axioms YatesMAJ5Round10.maj5_parseval_1024`
+  - `#print axioms YatesMAJ5Round10.maj5_cov_pos_64`
+  - `#print axioms YatesMAJ5Round10.maj5_cov_neg_64`
+  - `#print axioms YatesMAJ5Round10.maj5_cov_eq_c1_sq`
+  - `#print axioms YatesMAJ5Round10.maj5_total_inf_num64`
+  - `#print axioms YatesMAJ5Round10.maj5_total_inf_reduced`
+  - `#print axioms YatesMAJ5Round10.maj5_5reg_lower_num`
+  - `#print axioms YatesMAJ5Round10.maj5_5reg_upper_num`
+  - `#print axioms YatesMAJ5Round10.maj5_5reg_bounds_ordered`
+  - `#print axioms YatesMAJ5Round10.maj5_5reg_universal_bounds`
+  - `#print axioms YatesMAJ5Round10.k6_maj5_all_plus`
+  - `#print axioms YatesMAJ5Round10.k6_maj5_all_minus`
+  - `#print axioms YatesMAJ5Round10.k6_maj5_min_reduced`
+  - `#print axioms YatesMAJ5Round10.k6_maj5_max_reduced`
+  - `#print axioms YatesMAJ5Round10.k6_maj5_bounds_ordered`
+  - `#print axioms YatesMAJ5Round10.k6_maj5_in_bounds`
+  - `#print axioms YatesMAJ5Round10.inputs6_length`
+  - `#print axioms YatesMAJ5Round10.k4_plus_s1_eq`
+  - `#print axioms YatesMAJ5Round10.k4_plus_s2_eq`
+  - `#print axioms YatesMAJ5Round10.k4_plus_s4_eq`
+  - `#print axioms YatesMAJ5Round10.k4_minus_s1_eq`
+  - `#print axioms YatesMAJ5Round10.k4_minus_s2_eq`
+  - `#print axioms YatesMAJ5Round10.k4_minus_s4_eq`
+  - `#print axioms YatesMAJ5Round10.k4_plus_var16_eq`
+  - `#print axioms YatesMAJ5Round10.k4_plus_var_reduced`
+  - `#print axioms YatesMAJ5Round10.k4_plus_m4_128_eq`
+  - `#print axioms YatesMAJ5Round10.k4_plus_m4_reduced`
+  - `#print axioms YatesMAJ5Round10.k4_plus_kappa4_256`
+  - `#print axioms YatesMAJ5Round10.k4_minus_var16_eq`
+  - `#print axioms YatesMAJ5Round10.k4_minus_var_reduced`
+  - `#print axioms YatesMAJ5Round10.k4_minus_m4_128_eq`
+  - `#print axioms YatesMAJ5Round10.k4_minus_m4_reduced`
+  - `#print axioms YatesMAJ5Round10.k4_minus_kappa4_256`
+  - `#print axioms YatesMAJ5Round10.evenParity3_len`
+  - `#print axioms YatesMAJ5Round10.oddParity3_len`
+  - `#print axioms YatesMAJ5Round10.evenParity3_e1_a`
+  - `#print axioms YatesMAJ5Round10.evenParity3_e1_b`
+  - `#print axioms YatesMAJ5Round10.evenParity3_e1_c`
+  - `#print axioms YatesMAJ5Round10.evenParity3_e2_ab`
+  - `#print axioms YatesMAJ5Round10.evenParity3_e2_ac`
+  - `#print axioms YatesMAJ5Round10.evenParity3_e2_bc`
+  - `#print axioms YatesMAJ5Round10.oddParity3_e1_a`
+  - `#print axioms YatesMAJ5Round10.oddParity3_e1_b`
+  - `#print axioms YatesMAJ5Round10.oddParity3_e1_c`
+  - `#print axioms YatesMAJ5Round10.oddParity3_e2_ab`
+  - `#print axioms YatesMAJ5Round10.oddParity3_e2_ac`
+  - `#print axioms YatesMAJ5Round10.oddParity3_e2_bc`
+  - `#print axioms YatesMAJ5Round10.maj3_uniform_count_eq`
+  - `#print axioms YatesMAJ5Round10.maj3_odd_count_eq`
+  - `#print axioms YatesMAJ5Round10.maj3_even_count_eq`
+  - `#print axioms YatesMAJ5Round10.maj3_uniform_prob_half`
+  - `#print axioms YatesMAJ5Round10.maj3_odd_gt_half`
+  - `#print axioms YatesMAJ5Round10.maj3_even_lt_half`
+  - `#print axioms YatesMAJ5Round10.maj3_odd_bias_pos`
+  - `#print axioms YatesMAJ5Round10.maj3_even_bias_neg`
+- **`YatesMcDiarmidRound11.lean`** (50 إعلان):
+  - `#print axioms YatesMcDiarmidRound11.regularity_sq_identity`
+  - `#print axioms YatesMcDiarmidRound11.mcdiarmid_num_factor`
+  - `#print axioms YatesMcDiarmidRound11.mcdiarmid_den_factor`
+  - `#print axioms YatesMcDiarmidRound11.mcdiarmid_exponent_cross`
+  - `#print axioms YatesMcDiarmidRound11.mcdiarmid_exponent_div`
+  - `#print axioms YatesMcDiarmidRound11.reg_m3_k4_n6`
+  - `#print axioms YatesMcDiarmidRound11.reg_sq_m3_k4_n6`
+  - `#print axioms YatesMcDiarmidRound11.mcdiarmid_cross_m3_k4`
+  - `#print axioms YatesMcDiarmidRound11.mcdiarmid_div_m3_k4`
+  - `#print axioms YatesMcDiarmidRound11.reg_m4_k4_n8`
+  - `#print axioms YatesMcDiarmidRound11.reg_sq_m4_k4_n8`
+  - `#print axioms YatesMcDiarmidRound11.mcdiarmid_cross_m4_k4`
+  - `#print axioms YatesMcDiarmidRound11.mcdiarmid_div_m4_k4`
+  - `#print axioms YatesMcDiarmidRound11.reg_m5_k4_n10`
+  - `#print axioms YatesMcDiarmidRound11.reg_sq_m5_k4_n10`
+  - `#print axioms YatesMcDiarmidRound11.mcdiarmid_cross_m5_k4`
+  - `#print axioms YatesMcDiarmidRound11.mcdiarmid_div_m5_k4`
+  - `#print axioms YatesMcDiarmidRound11.reg_sq_m3_k2_n3`
+  - `#print axioms YatesMcDiarmidRound11.reg_sq_m4_k2_n4`
+  - `#print axioms YatesMcDiarmidRound11.reg_sq_m5_k2_n5`
+  - `#print axioms YatesMcDiarmidRound11.mcdiarmid_m3_eq_m4_k4`
+  - `#print axioms YatesMcDiarmidRound11.mcdiarmid_m4_eq_m5_k4`
+  - `#print axioms YatesMcDiarmidRound11.internal_sum_eq_3`
+  - `#print axioms YatesMcDiarmidRound11.cross_sum_eq_6`
+  - `#print axioms YatesMcDiarmidRound11.incident_sum_eq_5`
+  - `#print axioms YatesMcDiarmidRound11.total_sum_eq_9`
+  - `#print axioms YatesMcDiarmidRound11.internal_rat_eq_1_3`
+  - `#print axioms YatesMcDiarmidRound11.cross_rat_eq_2_3`
+  - `#print axioms YatesMcDiarmidRound11.total_rat_eq_1`
+  - `#print axioms YatesMcDiarmidRound11.incident_double_count`
+  - `#print axioms YatesMcDiarmidRound11.two_omega_lt_five_scaled`
+  - `#print axioms YatesMcDiarmidRound11.two_omega_margin_scaled`
+  - `#print axioms YatesMcDiarmidRound11.two_omega_div9_lt_5_9`
+  - `#print axioms YatesMcDiarmidRound11.two_w_lt_five_of_le`
+  - `#print axioms YatesMcDiarmidRound11.mem_gap_hi_eq_4`
+  - `#print axioms YatesMcDiarmidRound11.mem_gap_rat_eq_4_9`
+  - `#print axioms YatesMcDiarmidRound11.mem_gap_lt_4_9`
+  - `#print axioms YatesMcDiarmidRound11.mem_gap_diff_num`
+  - `#print axioms YatesMcDiarmidRound11.mem_gap_diff_eq_1_3`
+  - `#print axioms YatesMcDiarmidRound11.k222_gt_5_9_cleared`
+  - `#print axioms YatesMcDiarmidRound11.k222_gt_5_9`
+  - `#print axioms YatesMcDiarmidRound11.k222_margin`
+  - `#print axioms YatesMcDiarmidRound11.k44_gt_5_9_cleared`
+  - `#print axioms YatesMcDiarmidRound11.k44_gt_5_9`
+  - `#print axioms YatesMcDiarmidRound11.k44_margin`
+  - `#print axioms YatesMcDiarmidRound11.k55_gt_5_9_cleared`
+  - `#print axioms YatesMcDiarmidRound11.k55_gt_5_9`
+  - `#print axioms YatesMcDiarmidRound11.k55_margin`
+  - `#print axioms YatesMcDiarmidRound11.counterexample_k222_lt_k44`
+  - `#print axioms YatesMcDiarmidRound11.counterexample_k44_lt_k55`
+- **`YatesK4Mod5Round15.lean`** (12 إعلان):
+  - `#print axioms pK4_mod5_eq_target`
+  - `#print axioms choose_upper_zero`
+  - `#print axioms choose_diag_one`
+  - `#print axioms C4_mod5_matches_choose`
+  - `#print axioms det_unit_lt_mod5`
+  - `#print axioms pK4_palindromic`
+  - `#print axioms pK4_sum_eq_64`
+  - `#print axioms pK4_matchings_eq_10`
+  - `#print axioms choose_diag_mod5_one`
+  - `#print axioms det_k1_mod5`
+  - `#print axioms det_k2_mod5`
+  - `#print axioms det_k3_mod5`
+- **`YatesK33Mod5Round16.lean`** (18 إعلان):
+  - `#print axioms pK33_sum_eq_512`
+  - `#print axioms pK33_palindromic`
+  - `#print axioms pK33_matchings_eq_34`
+  - `#print axioms fK33_eq_half_pK33`
+  - `#print axioms fK33_mod5_eq_target`
+  - `#print axioms diagMod5_nonzero`
+  - `#print axioms mul_nonzero_mod5`
+  - `#print axioms detGMod5_nonzero`
+  - `#print axioms pow2Mod5_nonzero`
+  - `#print axioms detCHatMod5_nonzero`
+  - `#print axioms detCHatMod5_k1`
+  - `#print axioms detCHatMod5_k8`
+  - `#print axioms detCHatMod5_k2`
+  - `#print axioms detCHatMod5_k3`
+  - `#print axioms detCHatMod5_k4`
+  - `#print axioms detCHatMod5_k5`
+  - `#print axioms detCHatMod5_k6`
+  - `#print axioms detCHatMod5_k7`
+- **`YatesBip3RegRound18.lean`** (23 إعلان):
+  - `#print axioms M1_symm`
+  - `#print axioms M2_symm`
+  - `#print axioms M1_det`
+  - `#print axioms M1_tr`
+  - `#print axioms M2_det`
+  - `#print axioms M2_tr`
+  - `#print axioms M1_M2_product`
+  - `#print axioms M1_M2_commutator`
+  - `#print axioms M1_cayley_hamilton`
+  - `#print axioms M2_cayley_hamilton`
+  - `#print axioms bCleared_s0`
+  - `#print axioms bCleared_s1`
+  - `#print axioms bCleared_s2`
+  - `#print axioms bCleared_s3`
+  - `#print axioms bCleared_s4`
+  - `#print axioms aCleared_eq_diag_s0`
+  - `#print axioms aCleared_eq_diag_s1`
+  - `#print axioms aCleared_eq_diag_s2`
+  - `#print axioms cCleared_eq_diag_s0`
+  - `#print axioms cCleared_eq_diag_s1`
+  - `#print axioms cCleared_eq_diag_s2`
+  - `#print axioms Msw_match_1_2`
+  - `#print axioms oracleVerts_K33_1_1`
+
+
+## الجولة 34 — تحديث `ω < 2.371339` داخل ملفَي Lean وإعداد حزمة `CI #6` (2026-12-22)
+
+- **التصريح الصريح:** لم أثبت المسألة.
+- **حالة CI الحية:** لا يزال آخر تشغيل أخضر **`#5`** (`success`، `8065fee3ba`).
+- **تحديث `2371552 -> 2371339` (Alman et al., SODA 2025):**
+  - `YatesSpaceFMMRound9.lean` (مع الإبقاء على `abbrev ratLt` و`abbrev ratLe`) — جميع المتراجحات الأربع (`53/72 < ω/3 < 304/369` و`53/24 < ω < 304/123`) مؤكَّدة بـ `Fraction` في Python (`True`).
+  - `YatesMcDiarmidRound11.lean` — استبدال جميع مواضع `2371552` / `2.371552`.
+- **حزمة الرفع الجاهزة لـ `CI #6`:** `p_vs_np_round34_ci6_ready.zip` (تضم `lean/YatesK33MajMajRound33.lean` + `lean/YatesSpaceFMMRound9.lean` + `lean/YatesMcDiarmidRound11.lean` + `README.md` + `LEMMAS_VERIFIED.md`). الملفات الثلاثة المعدَّلة/الجديدة **`UNCOMPILED`** محليًا حتى تشغيل `CI #6`.
