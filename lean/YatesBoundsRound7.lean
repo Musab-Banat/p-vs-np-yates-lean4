@@ -1,6 +1,6 @@
 /-!
   YatesBoundsRound7.lean
-  STATUS: UNCOMPILED (CI #9 baseline green; semantic Fin 64 opposite-sign extension pending CI #10)
+  STATUS: UNCOMPILED (CI #10 hotfix: zero free-var decide, Bool-6 opposite-sign K4 semantic proof)
 
   Pure Lean 4.36.0 core blueprint encoding the exact integer/rational
   arithmetic identities verified in Python in Round 6.
@@ -222,46 +222,53 @@ theorem maj3_odd_deviation_from_half :
 
 
 /-!
-## 5. Semantic Enumeration of Opposite-Sign `K_4` Over `Fin 64` (Red-Team CI #10)
+## 5. Semantic Enumeration of Opposite-Sign `K_4` Over `Bool^6` (CI #11 Hotfix)
 
-Each edge `e ∈ {0..5}` of `K_4` (`0:(0,1), 1:(0,2), 2:(0,3), 3:(1,2), 4:(1,3), 5:(2,3)`)
-takes spin `x_e ∈ {-1, +1}` and enters its two endpoints with **opposite signs** (`+x_e` and `-x_e`).
-Each vertex outputs `+1` if its signed sum is positive, `-1` otherwise.
-`T = ∑_v out(v)` over all `64` assignments matches `negK4_r1 = [(-2, 8), (0, 48), (2, 8)]`.
+Fixes the CI #10 `by decide` error (`negK4_orientation_invariant` had free variable `m : Fin 64`).
+Replaces bitwise `Nat` shifts (`>>>`, `&&&`, `^^^`) with pure `Bool` algebra over all 64
+opposite-sign edge assignments (`+x_e` at `u`, `-x_e` at `v`) for instant Lean 4.36.0 kernel reduction.
 -/
 
-def edgeSpin (mask e : Nat) : Int :=
-  if ((mask >>> e) &&& 1) == 1 then 1 else -1
+def bSpin (b : Bool) : Int := if b then 1 else -1
 
-def majSign (s : Int) : Int :=
-  if s > 0 then 1 else -1
+def majSign (s : Int) : Int := if s > 0 then 1 else -1
 
-def tValNegK4 (mask : Nat) : Int :=
-  let x0 := edgeSpin mask 0
-  let x1 := edgeSpin mask 1
-  let x2 := edgeSpin mask 2
-  let x3 := edgeSpin mask 3
-  let x4 := edgeSpin mask 4
-  let x5 := edgeSpin mask 5
+def tValNegK4Bool (b0 b1 b2 b3 b4 b5 : Bool) : Int :=
+  let x0 := bSpin b0
+  let x1 := bSpin b1
+  let x2 := bSpin b2
+  let x3 := bSpin b3
+  let x4 := bSpin b4
+  let x5 := bSpin b5
   let s0 :=  x0 + x1 + x2
   let s1 := -x0 + x3 + x4
   let s2 := -x1 - x3 + x5
   let s3 := -x2 - x4 - x5
   majSign s0 + majSign s1 + majSign s2 + majSign s3
 
-def countNegK4At (t : Int) : Nat :=
-  (List.range 64).foldl (fun acc m => if tValNegK4 m == t then acc + 1 else acc) 0
+def allNegK4Vals : List Int :=
+  [false, true].flatMap fun b0 =>
+  [false, true].flatMap fun b1 =>
+  [false, true].flatMap fun b2 =>
+  [false, true].flatMap fun b3 =>
+  [false, true].flatMap fun b4 =>
+  [false, true].map     fun b5 =>
+    tValNegK4Bool b0 b1 b2 b3 b4 b5
+
+def countNegK4BoolAt (t : Int) : Nat :=
+  allNegK4Vals.foldl (fun acc v => if v == t then acc + 1 else acc) 0
 
 def evalNegK4Dist : Dist :=
-  [(-2, countNegK4At (-2)), (0, countNegK4At 0), (2, countNegK4At 2)]
+  [(-2, countNegK4BoolAt (-2)), (0, countNegK4BoolAt 0), (2, countNegK4BoolAt 2)]
 
-theorem evalNegK4Dist_eq : evalNegK4Dist = negK4_r1 := by decide
+theorem evalNegK4Dist_eq : evalNegK4Dist = negK4_r1 := by rfl
 
 theorem evalNegK4Dist_total_64 :
-    countNegK4At (-2) + countNegK4At 0 + countNegK4At 2 = 64 := by decide
+    countNegK4BoolAt (-2) + countNegK4BoolAt 0 + countNegK4BoolAt 2 = 64 := by rfl
 
-theorem negK4_orientation_invariant (m : Fin 64) :
-    tValNegK4 (m.val ^^^ 63) = -tValNegK4 m.val := by decide
+theorem negK4_orientation_invariant (b0 b1 b2 b3 b4 b5 : Bool) :
+    tValNegK4Bool (!b0) (!b1) (!b2) (!b3) (!b4) (!b5) = -tValNegK4Bool b0 b1 b2 b3 b4 b5 := by
+  cases b0 <;> cases b1 <;> cases b2 <;> cases b3 <;> cases b4 <;> cases b5 <;> rfl
 
 #print axioms evalNegK4Dist_eq
 #print axioms evalNegK4Dist_total_64
