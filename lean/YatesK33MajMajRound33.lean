@@ -75,4 +75,28 @@ theorem k34_dp_below_bruteforce : k34PeakDP < 2 ^ 12 := by decide
 #print axioms YatesK33MajMajRound33.k34_parity_split
 #print axioms YatesK33MajMajRound33.k34_dp_below_bruteforce
 
+
+/-- Bit `e` (0 or 1) of assignment mask `m ∈ {0..511}` for `K_{3,3}` edges. -/
+def k33Bit (m e : Nat) : Nat := (m >>> e) &&& 1
+
+/-- Number of satisfied `MAJ_3` vertex gates (0..6) on `K_{3,3}` under mask `m`. -/
+def k33SatCount (m : Nat) : Nat :=
+  let l0 := if k33Bit m 0 + k33Bit m 1 + k33Bit m 2 >= 2 then 1 else 0
+  let l1 := if k33Bit m 3 + k33Bit m 4 + k33Bit m 5 >= 2 then 1 else 0
+  let l2 := if k33Bit m 6 + k33Bit m 7 + k33Bit m 8 >= 2 then 1 else 0
+  let r0 := if k33Bit m 0 + k33Bit m 3 + k33Bit m 6 >= 2 then 1 else 0
+  let r1 := if k33Bit m 1 + k33Bit m 4 + k33Bit m 7 >= 2 then 1 else 0
+  let r2 := if k33Bit m 2 + k33Bit m 5 + k33Bit m 8 >= 2 then 1 else 0
+  l0 + l1 + l2 + r0 + r1 + r2
+
+def k33CountAt (k : Nat) : Nat :=
+  (List.range 512).foldl (fun acc m => if k33SatCount m == k then acc + 1 else acc) 0
+
+def enumK33Dist : List Nat :=
+  [k33CountAt 0, k33CountAt 1, k33CountAt 2, k33CountAt 3, k33CountAt 4, k33CountAt 5, k33CountAt 6]
+
+theorem k33_spectrum_from_enum : enumK33Dist = k33Dist := by decide
+
+#print axioms YatesK33MajMajRound33.k33_spectrum_from_enum
+
 end YatesK33MajMajRound33

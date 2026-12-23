@@ -1,6 +1,6 @@
 /-
   YatesParityBiasRound40.lean — Pure Lean 4.36.0 (no Mathlib)
-  STATUS: UNCOMPILED (verified symbolically via Python 3; awaiting full-repo Lean 4.36.0 CI)
+  STATUS: UNCOMPILED (semantic MAJ_5 Fourier & bundle-sum upgrade pending CI #10)
   Formalizes the Round 39 Fourier Parity-Bias Theorem for 3-regular read-2 SYM_V ∘ MAJ_3:
     1. Exact Boolean Fourier identity:
        (-1)^{MAJ_3(a,b,c)} = (x_a + x_b + x_c - x_a * x_b * x_c) / 2  for all a, b, c : Bool
@@ -77,5 +77,59 @@ theorem maj5_topology_dependence : (448 : Nat) ≠ 544 := by decide
 #print axioms maj3_spectrum_flat
 #print axioms maj5_spectrum_nonflat
 #print axioms maj5_topology_dependence
+
+
+/-- Boolean MAJ_5(a, b, c, d, e). -/
+def maj5 (a b c d e : Bool) : Bool :=
+  let s := (if a then 1 else 0) + (if b then 1 else 0) + (if c then 1 else 0) +
+           (if d then 1 else 0) + (if e then 1 else 0)
+  s >= 3
+
+/-- Exact Fourier identity for `(-1)^{MAJ_5}` on all 32 Boolean inputs:
+    `16 * spin(MAJ_5) = 6 * e_1 - 2 * e_3 + 6 * e_5`. -/
+theorem maj5_fourier_id (a b c d e : Bool) :
+    let x0 := spin a; let x1 := spin b; let x2 := spin c; let x3 := spin d; let x4 := spin e
+    let e1 := x0 + x1 + x2 + x3 + x4
+    let e3 := x0*x1*x2 + x0*x1*x3 + x0*x1*x4 + x0*x2*x3 + x0*x2*x4 +
+              x0*x3*x4 + x1*x2*x3 + x1*x2*x4 + x1*x3*x4 + x2*x3*x4
+    let e5 := x0*x1*x2*x3*x4
+    16 * spin (maj5 a b c d e) = 6 * e1 - 2 * e3 + 6 * e5 := by
+  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> decide
+
+/-- Small binomial coefficient helper in pure Lean 4 Core. -/
+def binomNat : Nat -> Nat -> Nat
+  | _, 0 => 1
+  | 0, _ + 1 => 0
+  | n + 1, k + 1 => binomNat n k + binomNat n (k + 1)
+
+/-- Exact parity-bias sum for a 5-regular bipartite multigraph on V=4, E=10
+    with bundle multiplicities `[m00, m01; m10, m11]` (exact binomial bundle reduction
+    of all `2^{10} = 1024` Boolean edge assignments). -/
+def parityBias5RegBip (m00 m01 m10 m11 : Nat) : Int :=
+  (List.range (m00 + 1)).foldl (fun a0 w00 =>
+    let c00 := Int.ofNat (binomNat m00 w00)
+    (List.range (m01 + 1)).foldl (fun a1 w01 =>
+      let c01 := Int.ofNat (binomNat m01 w01)
+      (List.range (m10 + 1)).foldl (fun a2 w10 =>
+        let c10 := Int.ofNat (binomNat m10 w10)
+        (List.range (m11 + 1)).foldl (fun a3 w11 =>
+          let c11 := Int.ofNat (binomNat m11 w11)
+          let l0 := if w00 + w01 >= 3 then 1 else 0
+          let l1 := if w10 + w11 >= 3 then 1 else 0
+          let r0 := if w00 + w10 >= 3 then 1 else 0
+          let r1 := if w01 + w11 >= 3 then 1 else 0
+          let sgn : Int := if (l0 + l1 + r0 + r1) % 2 == 0 then 1 else -1
+          a3 + sgn * c00 * c01 * c10 * c11) a2) a1) a0) 0
+
+theorem maj5_bias_3223_eq : parityBias5RegBip 3 2 2 3 = 448 := by decide
+theorem maj5_bias_4114_eq : parityBias5RegBip 4 1 1 4 = 544 := by decide
+
+theorem maj5_topology_dependence_semantic :
+    parityBias5RegBip 3 2 2 3 ≠ parityBias5RegBip 4 1 1 4 := by decide
+
+#print axioms maj5_fourier_id
+#print axioms maj5_bias_3223_eq
+#print axioms maj5_bias_4114_eq
+#print axioms maj5_topology_dependence_semantic
 
 end YatesParityBiasRound40
