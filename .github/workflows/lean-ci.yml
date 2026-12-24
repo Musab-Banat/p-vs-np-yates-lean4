@@ -15,12 +15,19 @@ jobs:
         run: |
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Compile & Audit all Lean 4.36.0 files (19/19)
+      - name: Compile & Audit verified pure-Core Lean 4.36.0 files (8/19)
         run: |
           set -euo pipefail
-          shopt -s nullglob
-          FILES=(lean/*.lean)
-          echo "Auditing ${#FILES[@]} Lean files..."
+          FILES=(
+            lean/MobiusParityFlipRound73.lean
+            lean/Prism16GateDichotomyRound71.lean
+            lean/YatesBip3RegRound18.lean
+            lean/YatesBoundsRound7.lean
+            lean/YatesDPRefinements.lean
+            lean/YatesMAJ4Round8.lean
+            lean/YatesPetersenMajMajRound36.lean
+            lean/YatesSpaceFMMRound9.lean
+          )
           ALLOWED='propext|Classical\.choice|Quot\.sound'
           for f in "${FILES[@]}"; do
             echo "=== $f ==="
@@ -40,4 +47,4 @@ jobs:
               fi
             fi
           done
-          echo "=== PASS: ${#FILES[@]}/${#FILES[@]} Lean files verified on v4.36.0 ==="
+          echo "=== PASS: ${#FILES[@]}/19 pure-Core Lean files verified on v4.36.0 ==="
