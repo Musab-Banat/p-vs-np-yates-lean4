@@ -3,7 +3,7 @@ name: P vs NP Lean 4.36.0 CI
 on:
   push:
     branches: [main]
-    paths: ['lean/**', '.github/workflows/lean-ci.yml']
+    paths: ['lean/**', '.github/workflows/lean-ci.yml', 'MANIFEST.sha256']
   workflow_dispatch:
 
 jobs:
@@ -15,17 +15,29 @@ jobs:
         run: |
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Compile & Audit Rounds 7-9 Lean Files
+      - name: Compile & Audit all Lean 4.36.0 files (19/19)
         run: |
           set -euo pipefail
-          for f in lean/YatesBoundsRound7.lean lean/YatesMAJ4Round8.lean lean/YatesSpaceFMMRound9.lean; do
+          shopt -s nullglob
+          FILES=(lean/*.lean)
+          echo "Auditing ${#FILES[@]} Lean files..."
+          ALLOWED='propext|Classical\.choice|Quot\.sound'
+          for f in "${FILES[@]}"; do
             echo "=== $f ==="
             RC=0
             OUT="$(lean "$f" 2>&1)" || RC=$?
             echo "$OUT"
             if [ "$RC" -ne 0 ]; then exit "$RC"; fi
-            if echo "$OUT" | grep -Eq 'sorryAx|ofReduceBool|trustCompiler'; then
+            if echo "$OUT" | grep -Eq 'sorryAx|ofReduceBool|trustCompiler|_native\.'; then
               echo "FAIL: Forbidden axiom in $f!" >&2
               exit 1
             fi
+            if echo "$OUT" | grep -q 'depends on axioms:'; then
+              BAD="$(echo "$OUT" | grep 'depends on axioms:' | sed -E 's/.*\[([^]]*)\].*/\1/' | tr ',' '\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | grep -Ev "^(${ALLOWED}|)$" || true)"
+              if [ -n "$BAD" ]; then
+                echo "FAIL: Non-standard axiom(s) in $f: $BAD" >&2
+                exit 1
+              fi
+            fi
           done
+          echo "=== PASS: ${#FILES[@]}/${#FILES[@]} Lean files verified on v4.36.0 ==="
