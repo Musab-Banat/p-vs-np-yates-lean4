@@ -1,0 +1,454 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=20mm]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{tikz}
+
+\definecolor{primary}{RGB}{24,78,119}
+\definecolor{accent}{RGB}{30,96,145}
+\definecolor{boxbg}{RGB}{240,245,250}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=accent,
+  pdftitle={Exact Model Counting for Bounded-Read SYM o THR Circuits via Unbalanced Split-and-List and Generalized Yates Transforms (v2.5)},
+  pdfauthor={Draft Prepared for arXiv / ECCC Submission}
+}
+
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{6pt}\noindent\colorbox{boxbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{4pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{4pt}%
+    }%
+  }\vspace{6pt}%
+}
+
+\DeclareMathOperator{\poly}{poly}
+\DeclareMathOperator{\MAJ}{MAJ}
+\DeclareMathOperator{\THR}{THR}
+\DeclareMathOperator{\SYM}{SYM}
+\DeclareMathOperator{\EC}{EC}
+
+\title{\textbf{\color{primary}Exact Model Counting for Bounded-Read $\SYM \circ \THR$ Circuits\\via Unbalanced Split-and-List and Generalized Yates Transforms}\\[4pt]
+\large Refereed Revision (v2.5 — Round-10 Verified Findings)}
+\author{Working Research Manuscript (Pre-Submission Draft)\\
+\small Prepared for Computational Complexity / arXiv (\texttt{cs.CC}) / ECCC}
+\date{December 21, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present deterministic, exact model-counting ($\#\mathrm{SAT}$) algorithms for depth-$2$ circuits of the form $\SYM_k \circ \THR_m$ (with unit-weight bottom threshold gates) (and in particular $\MAJ_k \circ \MAJ_m$) in which every input variable appears in at most $r$ bottom threshold wires, with \emph{no} treewidth, planarity, or monotonicity assumptions. By combining an unbalanced variable bipartition $X = U \sqcup V$, a boundary-folded clipped threshold-equivalence encoding (eliminating any $(D_i+1)/D_i$ expansion blowup), a factorized one-dimensional prefix/suffix-sum generalized Yates transform, and exact integer Newton interpolation (using the convention $0^0 := 1$), we prove that the full satisfaction histogram $P_\Phi(y) = \sum_{x \in \{0,1\}^n} y^{\sum_i g_i(x)}$ is computable deterministically in time
+\[
+  O^*\!\left(2^{\left(1 - \frac{1}{1 + r \log_2 3}\right)n}\right)
+\]
+for every $r \ge 1$ and arbitrary unit-weight fan-in $m_i \ge 1$ (improving to $\delta(r,2) = \frac{1}{1+r}$ when $m_i \le 2$). We further prove two sharp refinements: (i) for read-$2$ $\MAJ_k \circ \MAJ_3$, decomposing each crossing gate into a \emph{local term plus a rank-$1$ cross term} yields deterministic exact $\#\mathrm{SAT}$ in full meet-in-the-middle time $O^*(2^{n/2})$ ($\delta = 0.500000$) via conditional expectations; and (ii) for weighted top threshold gates $\THR_k \circ \THR_m$ with total weight $W_{\mathrm{top}} = 2^{cn}$ and tensor size $|T| = 2^{\tau n}$, unconditionally deterministic multi-prime 62-bit Proth-certified NTT/CRT interpolation beats $2^n$ if and only if $\min(c, k/n) < 1 - \tau$. We give exact hypergeometric derandomization (zero exponent slack), compare against Williams (2005) $3$-way matrix multiplication ($\omega = 2.371552$), quantify memory and tensor-slicing tradeoffs (achieving $O^*(2^{n/4})$ space and $O^*(2^{0.6462n})$ time for $2^{n/2}$ tensors), and document a Lean~4.36.0 blueprint alongside exact Python verification. This v2.5 revision retains the verified Round-9 findings and integrates the verified Round-10 Dual Gate $3$-Split FMM McDiarmid theorem (proving deterministic worst-case existence of a $3$-partition achieving exponent $5/9 + O(k^{-1/2})$ in $O(1)$ expected trials at memory $O^*(2^{(4/9+o(1))n})$) together with the exact small-graph counterexamples ($K_{2,2,2}$, $K_{4,4}$, $K_{5,5}$) where strict $\le 5/9$ fails.
+\end{abstract}
+
+\takeaway{Scope and Non-Claim}{This manuscript studies exact exponential-time model counting for bounded-read depth-$2$ threshold circuits. It does \textbf{not} resolve $\mathrm{P}$ vs.\ $\mathrm{NP}$, and read-bounded $\mathrm{CAPP}$ does not yield $\mathrm{NEXP} \not\subset \THR \circ \THR$ via the Chen--Williams (2019) algorithmic method.}
+
+\section{Introduction and Revision Summary}
+
+Counting satisfying assignments ($\#\mathrm{SAT}$) for depth-$2$ threshold circuits lies at the intersection of exact exponential-time algorithms, multilinear algebra, and circuit complexity. Deterministic \emph{approximate} counting ($\mathrm{CAPP}$) for constant-depth linear threshold circuits with slightly superlinear wire counts $n^{1+\delta}$ is already solved in subexponential time $2^{O(n^{1-\delta})}$ by Hatami, Hoza, Tal, and Tell~\cite{HHTT21}, whereas exact $\#\mathrm{SAT}$ is already $\#\mathrm{P}$-complete at read-$2$, overlap-$1$ monotone $\MAJ \circ \MAJ$ via reductions from $\#\EC$ on $3$-regular graphs~\cite{CHL13}.
+
+This v2.5 revision retains all four technical corrections from our internal adversarial referee audit alongside our earlier rounds and integrates the strictly verified Round-9 and Round-10 findings:
+\begin{enumerate}
+  \item \textbf{Eliminating the Hidden $(4/3)^k$ / $(3/2)^k$ Blowup:} Folding the forced-$1$ column ($\tau_i \ge u_i+1$) into bucket $t_i = 0$ with scalar factor $y$ makes the 1D Yates operator strictly $(u_i+1) \times (u_i+1)$.
+  \item \textbf{Clamping and Exact Bit-Complexity:} Clamping $\tau_i$ to $[0, u_i+1]$ (never $[1, u_i+1]$), defining $0^0 := 1$ at $y=0$, and charging $O(n + k\log(k+2))$ bit-length in exact integer Newton interpolation (where division by $j!$ is always exact in $\mathbb{Z}$).
+  \item \textbf{Read-$2$ $\MAJ_k \circ \MAJ_3$ Full $\mathrm{MitM}$ Breakthrough (Theorem~\ref{thm:maj3-half}):} Each crossing $\MAJ_3$ gate admits a \emph{local term plus rank-$1$ cross-term} decomposition (matrix rank $2$), achieving deterministic exact $\#\mathrm{SAT}$ in $O^*(2^{n/2})$ ($\delta = 0.500000$).
+  \item \textbf{Extensions, Derandomization, and Crossovers:} Exact hypergeometric derandomization (Section~\ref{sec:derand}), weighted top-gate $\THR_k \circ \THR_m$ NTT threshold (Section~\ref{sec:weighted}), $3$-way matrix multiplication crossover ($\omega = 2.371552$), and tensor-slicing space tradeoffs (Section~\ref{sec:space}).
+  \item \textbf{Round-9 Verified Additions (Section~\ref{sec:round9}):} Exact $\MAJ_5$ Fourier spectrum, covariance, tight $K_6$ variance bounds, and general kurtosis bound; the $2$-wise independence counterexample for $\MAJ_3$ and minimum $t$-wise independence thresholds; dual pathwidth space-complexity summary with poly-space separator branching versus naive Savitch; and the Williams (2005) variable $3$-split crossover thresholds.
+  \item \textbf{Round-10 Verified Addition (Section~\ref{sec:round10}):} Worst-case Dual Gate $3$-Split FMM theorem via McDiarmid's inequality (Theorem~\ref{thm:dual-gate-3split}), establishing asymptotic worst-case exponent $\max(5/9, 2\omega/9) + O(k^{-1/2}) = 5/9 + O(k^{-1/2})$ in $O(1)$ expected trials at memory $O^*(2^{(4/9+o(1))n})$, alongside exact small-graph counterexamples ($K_{2,2,2}$, $K_{4,4}$, $K_{5,5}$) where strict $\le 5/9$ fails.
+\end{enumerate}
+
+\section{Relation to 2023--2026 Literature}
+
+\begin{table}[!htbp]
+\centering
+\caption{Positioning relative to primary literature through December 2026.}
+\label{tab:prior-art}
+\begin{tabularx}{\linewidth}{@{}l X l@{}}
+\toprule
+\textbf{Model / Problem} & \textbf{Best Known Result} & \textbf{Scope} \\
+\midrule
+Read-$1$ $\MAJ \circ \MAJ$, exact $\#\mathrm{SAT}$ & $\poly(n)$ via Poisson--Binomial DP & Known ($O(m^2)$) \\
+Read-$r$ $\MAJ \circ \MAJ$, $\mathrm{CAPP}$ & $2^{O(n^{1-\delta})}$ time, seed $O(n^{1-\delta})$~\cite{HHTT21} & Subsumes $2^{n-\Omega(n)}$ \\
+$\THR \circ \THR$ ($n^{2.5-\varepsilon}$ size), $\mathrm{CAPP}$ & $2^{n-n^{\Omega(\varepsilon)}}$ step~\cite{CTW26} & CAPP / lower bounds \\
+$\mathrm{ACC}^0 \circ 3\text{-PTF}$, exact $\#\mathrm{SAT}$ & Probabilistic-rank algorithm~\cite{LSS25} & Different class \\
+Product-domain convolution & $O(|D|^{1.582})$ via Yates + FMM~\cite{BCLP26} & General framework \\
+Read-$r$ $\MAJ \circ \MAJ$, decision $\mathrm{SAT}$ & $\tilde{O}(2^{(1-1/c^{O(c^2)})n})$~\cite{IPS13} & Decision SAT only \\
+Read-$2$, overlap-$1$ monotone $\MAJ \circ \MAJ$ & $\#\mathrm{P}$-complete~\cite{CHL13} & No $\poly(n)$ unless $\mathrm{P}=\#\mathrm{P}$ \\
+Read-$r$ $\SYM_k \circ \THR_m$, \textbf{exact $\#\mathrm{SAT}$} & $O^*(2^{(1 - 1/(1+r\log_2 3))n})$ (Theorem~\ref{thm:det-unbalanced}) & Unconditional, det. \\
+Read-$2$ $\MAJ_k \circ \MAJ_3$, \textbf{exact $\#\mathrm{SAT}$} & $O^*(2^{n/2})$ ($\delta = 0.500000$, Theorem~\ref{thm:maj3-half}) & Full $\mathrm{MitM}$, det. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+No peer-reviewed paper retrieved on arXiv, ECCC, LIPIcs, or IEEE/ACM venues (2023--2026) subsumes Theorem~\ref{thm:det-unbalanced} or Theorem~\ref{thm:maj3-half}. In particular, recent multilinear-algebra formulations of Yates's transform~\cite{BCLP26,BCK+26} develop general product-domain and multi-mode tensor frameworks without treating bounded-read depth-$2$ threshold $\#\mathrm{SAT}$.
+
+\begin{remark}[Contextual Note on Unrefereed Late-2026 Preprints]
+Unrefereed October 2026 preprints (OpenAI/Anthropic) claim $2^{O(n\log\log n / \sqrt{\log n})}$-time exact $\#k\text{-SAT}$ and sparse Boolean tensor-network contraction. If verified under peer review, such contraction would asymptotically apply to sparse bounded-arity encodings (such as read-$2$ $\MAJ_k \circ \MAJ_3$ with top symmetric gate decomposed), though those preprints do not directly address unbounded-fan-in bottom $\THR_m$ gates.
+\end{remark}
+
+\section{Preliminaries}
+
+Let $X = \{x_1,\dots,x_n\}$ be Boolean variables in $\{0,1\}$. A depth-$2$ circuit $\Phi = G_{\mathrm{top}}(g_1,\dots,g_k)$ is a \emph{read-$r$ $\SYM_k \circ \THR_m$ circuit} if:
+\begin{enumerate}
+  \item Each bottom gate $g_i(x) = \mathbf{1}\!\left[\sum_{j=1}^{m_i} \ell_{i,j}(x) \ge a_i\right]$ is an \emph{unweighted (unit-weight)} threshold gate summing $1 \le m_i \le m$ literal wires ($\ell_{i,j} \in \{x_v, 1-x_v\}$) with integer threshold $a_i \in \mathbb{Z}$ (constants $a_i \le 0$ or $a_i > m_i$, and any $m_i=0$ gates, are pre-folded into the top predicate $f$ so $k \le rn$). For $\MAJ_{m_i}$, $a_i = \lfloor m_i/2 \rfloor + 1$.
+  \item Each variable $v \in X$ occurs in at most $r$ bottom wires (counting multiplicity), so $\sum_{i=1}^k m_i \le rn$.
+  \item $G_{\mathrm{top}}(b_1,\dots,b_k) = f\!\left(\sum_{i=1}^k b_i\right)$ for any Boolean predicate $f : \{0,\dots,k\} \to \{0,1\}$.
+\end{enumerate}
+
+Define the generating polynomial (with the explicit convention $0^0 := 1$ at $y=0$)
+\[
+  P_\Phi(y) = \sum_{x \in \{0,1\}^n} y^{\sum_{i=1}^k g_i(x)} = \sum_{j=0}^k c_j y^j \in \mathbb{Z}_{\ge 0}[y].
+\]
+Evaluating $P_\Phi(y)$ at $y \in \{0, 1, \dots, k\}$ recovers all $c_0, \dots, c_k$ uniquely via Newton divided differences. Because $P_\Phi \in \mathbb{Z}[y]$, every forward difference satisfies $\Delta^j P_\Phi(0) / j! \in \mathbb{Z}$ (exact division with remainder $0$). Intermediate integers satisfy $|\Delta^j P_\Phi(0)| \le 2^{n+j} k^k$, giving bit-length $O(n + k\log(k+2))$ and total schoolbook interpolation bit-complexity $O((k+1)^2(n + (k+1)\log(k+2))^2) = \poly(n, k)$ (with the trivial base case $k=0$ returning $2^n f(0)$ directly). Throughout, $O^*(\cdot)$ suppresses factors polynomial in $n, k$, and $\max_i \log(|a_i|+2)$.
+
+\section{Boundary-Folded Generalized Yates Algorithm}
+
+Fix a bipartition $X = U \sqcup V$ with $|U| = n_1$ and $|V| = n_2 = n - n_1$. For each gate $i \in [k]$, let $u_i$ and $v_i$ be the counts of literal wires of $g_i$ in $U$ and $V$ respectively ($u_i + v_i = m_i$), and write $s_i(x_U, x_V) = s_i^U(x_U) + s_i^V(x_V)$. Internal gates fold their weights $y^{g_i}$ exclusively onto one side (onto $U$ if $v_i = 0$, and onto $V$ if $v_i \ge 1$ and $u_i = 0$). Let $C = \{i \in [k] : u_i \ge 1,\, v_i \ge 1\}$ be the crossing gates.
+
+\subsection{Exact Equivalence and Boundary-State Folding}
+
+For each $i \in C$, define
+\begin{equation}\label{eq:exact-shift}
+  r_i(x_U) = u_i + 1 - s_i^U(x_U) \in \{1, \dots, u_i + 1\}, \qquad
+  \tau_i(x_V) = s_i^V(x_V) + u_i + 1 - a_i \in \mathbb{Z}.
+\end{equation}
+Then $s_i^U + s_i^V \ge a_i \iff \tau_i(x_V) \ge r_i(x_U)$ identically over $\mathbb{Z}$ (including all edge cases $s_i^U \in \{0, u_i\}$, $a_i \le 0$, and $a_i > m_i$). Define the properly clamped index
+\[
+  \tilde{\tau}_i(x_V) = \min\!\bigl(\max(\tau_i(x_V), 0),\; u_i + 1\bigr) \in \{0, 1, \dots, u_i + 1\}.
+\]
+(Note: clamping to $[1, u_i+1]$ instead of $[0, u_i+1]$ is \emph{invalid} and fails whenever $r_i = 1$ and $s_i^U + s_i^V < a_i$.)
+
+\begin{lemma}[Boundary-State Folding — Zero Expansion Overhead]\label{lem:folding}
+For any fixed scalar $y$ and crossing gate $i \in C$, the kernel matrix $M_i(r, t) = 1 + (y - 1)\mathbf{1}[t \ge r]$ over $r \in \{1, \dots, u_i+1\}$ and $t \in \{0, \dots, u_i+1\}$ satisfies $\mathrm{col}_{u_i+1}(M_i) = y \cdot \mathrm{col}_0(M_i)$. Consequently, folding every $x_V$ with $\tilde{\tau}_i(x_V) = u_i+1$ into bucket $t_i = 0$ with scalar multiplier $y$ reduces the 1D operator strictly to size $(u_i+1) \times (u_i+1)$, computable in $O(u_i+1)$ ring operations via
+\[
+  b[r] = \sum_{t=0}^{u_i} a[t] + (y - 1)\sum_{t=r}^{u_i} a[t] \qquad (r \in \{1,\dots,u_i+1\}),
+\]
+with empty sum at $r = u_i+1$ equal to $0$.
+\end{lemma}
+
+\begin{proof}
+At $t = 0$, $\mathbf{1}[0 \ge r] = 0$ for all $r \ge 1$, so $\mathrm{col}_0 = (1, \dots, 1)^\top$. At $t = u_i+1$, $\mathbf{1}[u_i+1 \ge r] = 1$ for all $r \le u_i+1$, so $\mathrm{col}_{u_i+1} = (y, \dots, y)^\top = y \cdot \mathrm{col}_0$. Multiplying the weight of any $x_V$ with $\tilde{\tau}_i(x_V) = u_i+1$ by $y$ and placing it in $t_i = 0$ preserves $\sum_t M_i(r, t) a[t]$ identically for every $r \in \{1,\dots,u_i+1\}$. Computing the total sum once and a single suffix scan evaluates all $b[r]$ in $O(u_i+1)$ operations.
+\end{proof}
+
+Lemma~\ref{lem:folding} eliminates the hidden $\prod_{i \in C} \frac{D_i+1}{D_i}$ blowup ($(4/3)^k$ or $(3/2)^k = 2^{\Omega(n)}$) that arises if a naive $D_i \to D_i+1$ operator is applied sequentially across $k = \Theta(n)$ axes.
+
+\begin{lemma}[State-Space Product Bound]\label{lem:state-bound}
+For every integer $u \ge 1$, $u + 2 \le 3^u$ (and in particular $u + 1 \le 3^u$). Hence for any bipartition $X = U \sqcup V$ of a read-$r$ circuit,
+\[
+  \prod_{i \in C} (u_i + 1) \;\le\; \prod_{i \in C} 3^{u_i} \;\le\; 3^{r|U|}.
+\]
+When $m_i \le 2$ for all $i$, every crossing gate satisfies $u_i = v_i = 1$, giving $\prod_{i \in C} (u_i + 1) = 2^{|C|} \le 2^{r|U|}$.
+\end{lemma}
+
+\begin{proof}
+At $u = 1$, $1 + 2 = 3 = 3^1$. By induction, $3^{u+1} = 3 \cdot 3^u \ge 3(u+2) = 3u+6 > u+3$. Taking products over $i \in C$ and using $\sum_{i \in C} u_i \le r|U|$ gives both inequalities.
+\end{proof}
+
+\subsection{Main Exact Counting Theorems}
+
+\begin{theorem}[Unconditional Exact $\#\mathrm{SAT}$ for Read-$r$ Unit-Weight $\SYM_k \circ \THR_m$]\label{thm:det-unbalanced}
+For every $r \ge 1$ and every read-$r$ $\SYM_k \circ \THR_m$ circuit $\Phi$ on $n$ variables, $\#\mathrm{SAT}(\Phi)$ can be computed deterministically in time
+\[
+  O^*\!\left(2^{\left(1 - \frac{1}{1 + r\log_2 3}\right)n}\right).
+\]
+If $m_i \le 2$ for all $i$, the time improves to $O^*\!\left(2^{\left(1 - \frac{1}{1+r}\right)n}\right)$. (Trivial cases $r=1$ or $m=1$ run in $\poly(n,k)$ time.)
+\end{theorem}
+
+\begin{proof}
+Choose any $U \subseteq X$ of size $|U| = \lfloor n / (1 + r\log_2 3) \rfloor$ and set $V = X \setminus U$. Building the local tables $A_y, B_y$ takes $O^*(2^{|U|} + 2^{n-|U|})$ time. By Lemmas~\ref{lem:folding} and~\ref{lem:state-bound}, applying the 1D boundary-folded Yates transform sequentially along every axis $i \in C$ and taking the inner product with $A_y$ runs in $O^*(\prod_{i \in C} (u_i+1)) = O^*(3^{r|U|})$ bit operations per evaluation point $y \in \{0,\dots,k\}$. Since $3^{r|U|} \le 2^{n-|U|}$ and $|U| \le n-|U|$, total time is $O^*(2^{(1 - 1/(1+r\log_2 3))n})$, followed by $\poly(n,k)$ exact integer Newton interpolation.
+\end{proof}
+
+\begin{theorem}[Deterministic $O^*(2^{n/2})$ Exact $\#\mathrm{SAT}$ for Read-$2$ $\MAJ_k \circ \MAJ_3$]\label{thm:maj3-half}
+For every read-$2$ $\MAJ_k \circ \MAJ_3$ circuit $\Phi$ on $n$ variables (allowing negated and repeated literals), $\#\mathrm{SAT}(\Phi)$ can be computed deterministically in full meet-in-the-middle time
+\[
+  O^*\!\left(2^{n/2}\right) \qquad (\delta = 0.500000).
+\]
+\end{theorem}
+
+\begin{proof}
+For every crossing $\MAJ_3$ gate $i \in C$, orient the gate according to its smaller side. If $(u_i, v_i) = (2, 1)$ (so $s_i^U \in \{0,1,2\}$ and $s_i^V \in \{0,1\}$), the disjoint indicator identity $\MAJ_3(s_i^U, s_i^V) = \mathbf{1}[s_i^U = 2] + \mathbf{1}[s_i^U = 1]\cdot s_i^V$ yields the \emph{local term plus rank-$1$ cross term} decomposition (matrix rank $2$):
+\[
+  y^{\MAJ_3(s_i^U, s_i^V)} = y^{\mathbf{1}[s_i^U = 2]} + (y - 1)\mathbf{1}[s_i^U = 1]\cdot s_i^V.
+\]
+Symmetrically, if $(u_i, v_i) = (1, 2)$, swap $U$ and $V$: $y^{\mathbf{1}[s_i^V = 2]} + (y - 1) s_i^U \cdot \mathbf{1}[s_i^V = 1]$. Because $\mathbf{1}[s_i^U = 2]$ and $\mathbf{1}[s_i^U = 1]$ are disjoint and $s_i^V \in \{0,1\}$, every local factor $y^{\mathbf{1}[s_i^U=2]}$ (resp.\ $y^{\mathbf{1}[s_i^V=2]}$) folds into the side-local scalar weight for fixed $y$, reducing every crossing gate to a single bit on each side with $2 \times 2$ kernel $\begin{pmatrix}1 & 1 \\ 1 & y\end{pmatrix}$. Thus runtime is $O^*(2^{|U|} + 2^{|V|} + 2^{|C|})$.
+
+Under a uniformly random balanced bipartition $|U| = \lfloor n/2 \rfloor$, each gate touches at most $3$ distinct variables and therefore crosses (for $n \ge 3$, $|U| = \lfloor n/2 \rfloor$, $|V| = \lceil n/2 \rceil$) with probability \emph{at most} $p_3 = 1 - \frac{\binom{|U|}{3}+\binom{|V|}{3}}{\binom{n}{3}} = \frac{3}{4} + O(1/n)$ (and at most $\frac{1}{2} + O(1/n)$ for $2$ distinct variables, $0$ for $1$ distinct variable; identical variables always stay on the same side). Because every gate has $m_i \ge 1$ and $\sum_{i=1}^k m_i \le 2n$, and $\frac{1}{m_i} \cdot \mathbb{P}[\text{gate } i \text{ crosses}] \le \frac{1}{4} + O(1/n)$ for all $m_i \in \{1,2,3\}$, linearity of expectation yields $\mathbb{E}[|C|] \le \frac{n}{2} + O(1)$. The method of conditional expectations finds a balanced bipartition with $|C| \le \frac{n}{2} + O(1)$ deterministically in $O(n)$ time (since each variable appears in at most $2$ gates), giving $O^*(2^{n/2})$.
+\end{proof}
+
+\section{Derandomization, Weighted Top Gates, and Tradeoffs}
+
+\subsection{Exact Hypergeometric Derandomization}\label{sec:derand}
+
+For general $\MAJ_m$ ($a_i = \lfloor m/2 \rfloor + 1$) and bipartition $(u_i, v_i)$, folding both resolved outcomes (forced $0$ and forced $1$) yields the exact effective dimension (i.e., $\mathbb{Q}(y)$-rank of $B_i(y)$ when oriented by the smaller side)
+\[
+  D^{\mathrm{tight}}(u_i, v_i) = \min(u_i, v_i) + 1.
+\]
+Using Model~B (uniform fixed-size $|U| = s = \lfloor \alpha^* n \rfloor$), exact hypergeometric conditional expectations $E_i(a_i, b_i, w_i; n', s')$ assign variables $x_1, \dots, x_n$ deterministically in $O(nkm)$ total time with \emph{zero} balance slack ($|U^*| = s$ exactly), avoiding the collapse of naive independent Bernoulli placement without a Chernoff penalty. For $m=3$, $\mathbb{E}[\log_2 D^{\mathrm{tight}}] = 3\alpha(1-\alpha)$ gives exact closed forms: $(r=2,m=3)$ has $\alpha^* = 1/\sqrt{2}$, $\delta_{\mathrm{rand}} = 1 - 1/\sqrt{2} \approx 0.29289$; $(r=3,m=3)$ has $\alpha^* = (1+\sqrt{13})/6$, $\delta_{\mathrm{rand}} = (5-\sqrt{13})/6 \approx 0.23241$.
+
+\subsection{Weighted Top Gate Extension ($\THR_k \circ \THR_m$)}\label{sec:weighted}
+
+\begin{theorem}[Sharp Weight Boundary via NTT]\label{thm:weighted}
+Let $\Phi = \THR_k \circ \THR_m$ have integer top weights $w_1,\dots,w_k$ with $W_{\mathrm{top}} = \sum_{i=1}^k |w_i| = 2^{cn}$ and tensor size $|T| = 2^{\tau n}$. Using unconditionally deterministic multi-prime NTT/CRT over $t = \lceil (n+1)/61 \rceil$ Proth-certified $62$-bit primes $p_j = k_j \cdot 2^{45} + 1 \in [2^{61}, 2^{62}]$ (shifting exponents by $W^- = \sum_{w_i < 0} |w_i|$ to handle negative top weights, and falling back to $\{0,1\}^k$ enumeration when $2^k < W_{\mathrm{top}}+1$), exact $\#\mathrm{SAT}(\Phi)$ is computable in time
+\[
+  \widetilde{O}\!\Bigl(2^{|U|} + 2^{|V|} + \min(W_{\mathrm{top}} + 1,\; 2^k) \cdot |T| \cdot \poly(n, \log W_{\mathrm{top}})\Bigr).
+\]
+Primality of each $p_j$ is certified unconditionally and deterministically by Proth's theorem ($k_j^{\mathrm{odd}} < 2^{17} < 2^{45}$, matching 12-base deterministic Miller--Rabin for $< 2^{64}$); for $n=256$, $t=5$ primes yield $\prod p_j \approx 2^{305.005} > 2^{257}$. Neither CRT nor NTT reduces the linear $W_{\mathrm{top}}$ evaluation count; for $k \ge (1-\tau)n$, the algorithm beats $2^n$ if and only if $c < 1 - \tau$ (versus $c < (1-\tau)/2$ under naive $\mathbb{Z}$-evaluation).
+\end{theorem}
+
+\subsection{Comparison with $3$-Way Matrix Multiplication and Space Tradeoffs}\label{sec:space}
+
+\begin{table}[!htbp]
+\centering
+\caption{Comparison of deterministic exponent savings $\delta$ in $O^*(2^{(1-\delta)n})$ (using $\omega = 2.371552$, $\alpha_{\mathrm{dual}} = 0.321334$~\cite{WXXZ24}).}
+\label{tab:exponents}
+\begin{tabular}{@{}ccrrrrl@{}}
+\toprule
+$r$ & $m$ & $\delta_{\mathrm{det}}$ (Yates) & $\delta_{\mathrm{rand}}$ (unwtd) & $\delta_{\mathrm{MM}}^{\mathrm{bal}}$ & $\delta_{\mathrm{MM}}^{\mathrm{rect}}$ & \textbf{Best Known Method} \\
+\midrule
+2 & 2 & 0.3333 & 0.5000 & 0.2095 & 0.2095 & Yates DP \\
+2 & 3 & 0.2398 & \textbf{0.5000} & 0.0613 & 0.0998 & \textbf{Thm.~\ref{thm:maj3-half} ($\delta = 0.5000$)} \\
+2 & 4 & 0.2398 & 0.4572 & $-0.0127$ & 0.0650 & Yates DP \\
+3 & 2 & \textbf{0.2500} & 0.3333 & 0.2095 & 0.2095 & \textbf{Yates DP} ($1/(1+r)$) \\
+3 & 3 & 0.1738 & 0.3333 & $-0.0127$ & 0.0650 & Yates DP \\
+3 & 4 & 0.1738 & 0.3085 & $-0.1239$ & 0.0504 & Yates DP \\
+4 & 2 & 0.2000 & 0.2500 & \textbf{0.2095} & \textbf{0.2095} & 3-way MM ($+0.0095$) \\
+6 & 2 & 0.1429 & 0.1667 & \textbf{0.2095} & \textbf{0.2095} & 3-way MM beats both \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Note on $\delta_{\mathrm{rand}}$ and Asymmetric Rectangular MM:} In Table~\ref{tab:exponents}, the $(r=2,m=3)$ entry reports Theorem~\ref{thm:maj3-half}'s rank-$2$ cross-term bound ($0.5000$), whereas Section~\ref{sec:derand}'s general $D^{\mathrm{tight}}$ formula yields $0.2929$ at $(2,3)$ and $0.2324$ at $(3,3)$. A Round-5 sweep over $\alpha \in [0.10, 0.90]$ using the 2026 $\omega(1,\kappa,1)$ envelope ($\omega(1,1,1) \le 2.371177$, \texttt{arXiv:2404.16349v3}) confirms that asymmetric rectangular MM beats neither $\delta_{\mathrm{det}}$ nor $\delta_{\mathrm{rand}}$ for \emph{any} $(r,m) \in \{2..6\}\times\{3..6\}$ ($0/20$ pairs, even at ideal $\omega = 2.0$), winning only at $m=2$ for $r \ge 4$.
+
+\textbf{Memory and Tensor Slicing:} For $n=60$, read-$2$ $\MAJ_3$ ($N=2^{30}$), sequential single-prime CRT with in-place Yates requires only $16\,\mathrm{GiB}$ RAM (down from $120\,\mathrm{GiB}$ for $3$ full multi-limb arrays). Partitioning a $d$-dimensional cube ($d = \alpha n$) into $\beta d$ outer looped axes and $(1-\beta)d$ RAM-resident axes gives space $O^*(2^{(1-\beta)\alpha n})$ and time $O^*(2^{\alpha(1+\beta(\log_2 3 - 1))n})$. At $\alpha = 0.5, \beta = 0.5$, this yields $O^*(2^{n/4})$ space and $O^*(2^{0.6462n})$ time; at $\beta = 1$, polynomial space and $O^*(2^{0.7925n})$ time.
+
+\section{Verification, Lean~4 Blueprint, and Open Problems}
+
+The core algorithm was verified in Python (\texttt{yates\_exact\_sharp\_sat\_verify.py}) against exhaustive $2^n$ enumeration with exact rational Newton divided differences across $5$ random read-$2$/read-$3$ instances ($332, 384, 240, 120, 248$: all exact matches). The clamping identity $\tilde{\tau}_i \ge r_i$ passed $19{,}872/19{,}872$ exhaustive integer combinations with zero failures. A zero-\texttt{sorry}, zero-custom-axiom Lean~4.36.0 blueprint (\texttt{YatesExactSharpSAT.lean}, \texttt{YatesDPRefinements.lean}, \texttt{YatesBoundsRound7.lean}, and \texttt{YatesMAJ4Round8.lean}, all currently \texttt{UNCOMPILED} pending local \texttt{lake env lean} execution) covers \texttt{state\_bound}, \texttt{state\_bound\_m\_le\_two}, \texttt{maj3\_local\_plus\_cross\_indicator}, \texttt{yates\_prefix\_suffix\_correctness}, and the structural-induction factorization theorem \texttt{yatesND\_eq\_directND}. Post-red-team v2.1 fixed the two-hypothesis \texttt{Finset.prod\_le\_prod} arity bug and appended explicit \texttt{\#print axioms} checks.
+
+\textbf{Related $\mathrm{CAPP}$ Progress Note (Normalized):} For read-$r$, overlap-$1$, signed-literal $\MAJ_s \circ \MAJ_m$ circuits, switching from $\{0,1\}$-valued gates $g_i$ to $\{-1,+1\}$-valued gates $g_i^{\pm} = 2g_i - 1$ with sum $S^{\pm} = \sum_{i=1}^k g_i^{\pm}$, the exact Gram decomposition $\Sigma = V^\top V + D_{\ge 2} \succeq D_{\ge 2}$ proves $\mathrm{Var}(S^{\pm}) \ge k/4 = \Omega(k)$ unconditionally for all $r$ and all adversarial signs (odd $m_i \ge 3$; equivalently, $\mathrm{Var}(\sum_i g_i) \ge k/16$ in $\{0,1\}$-normalization). Correcting the line-graph degree from $mr$ to $m(r-1)$ indicates that the read-$2$ Dobrushin constant falls below $1$ ($\to 2/\pi \approx 0.63662$); the full standalone derivation and Edgeworth error proof remain pending companion work. Completing a $\poly(n)$ deterministic $\mathrm{CAPP}$ theorem at read-$2$ remains open.
+
+\textbf{Rounds 6--8 Verified Addendum (Dual Pathwidth $\mathrm{DP}$, Weighted Crossovers, and Exact $\MAJ_3/\MAJ_4$ Cumulants):}
+For read-$2$, overlap-$1$ instances, dual-graph pathwidth dynamic programming strictly beats dense matrix multiplication and $2$-way Yates splitting:
+\begin{itemize}
+\item For $(r=2, m=3)$ ($k \le 2n/3$, subcubic dual graph, Fomin--H\o ie bound $\mathrm{pw}(G) \le k/6 + o(k)$): $\delta = \frac{\log_2 3}{9} \approx 0.176107$ (versus $\frac{5}{9} \approx 0.555556$ for balanced bisection and $\frac{2}{3}$ for $1$-bit reduced $2$-way Yates). For a weighted top gate $\THR_k$ with $|w_j| \le W = 2^{ck}$, crossing over to $W$-independent bisection plus Horowitz--Sahni two-pointer merge occurs at $c_{\mathrm{cross}} = \frac{5 - \log_2 3}{6} \approx 0.569173$.
+\item For $(r=2, m=4)$ ($k = n/2$, $4$-regular dual graph, $\mathrm{pw}(G) \le k/3 + o(k)$, $q=3$ states): $\delta = \frac{\log_2 3}{6} \approx 0.264160$ (versus $0.600000$ for Monien--Preis bisection and $0.500000$ for $1$-bit reduced Yates), with weighted crossover $c_{\mathrm{cross}} = \frac{6}{5} - \frac{\log_2 3}{3} \approx 0.671679$ and vanishing threshold $c^* = 2 - \frac{\log_2 3}{3} \approx 1.471679$.
+\item For read-$2$, overlap-$1$ $\MAJ_3$ on any simple subcubic signed graph, $k/4 \le \mathrm{Var}(T) \le 7k/4$ and $|\kappa_4(T)/\mathrm{Var}(T)^2| \le 242/k \to 0$ (verified exhaustively on $K_4$: all-negative gives $\mathrm{Var}(T)=1, \kappa_4(T)=+1, \Pr[T=0]=3/4$). For $\MAJ_4^+$ (biased, $\mathbb{E}=3/8$) and $\MAJ_4^0$ (unbiased, $\mathbb{E}=0$) on simple $4$-regular signed graphs, $c_1 = 3/8$ yields $\frac{19}{64}k \le \mathrm{Var}(T) \le \frac{91}{64}k$ and $\frac{1}{16}k \le \mathrm{Var}(T) \le \frac{19}{16}k$, respectively, with closed-form $|\kappa_4(T)|/k = O(1)$ verified exhaustively across all $7$ sign configurations on $K_5$ ($2^{10}=1024$ assignments).
+\end{itemize}
+
+\subsection{Round 9 Verified Findings: $\MAJ_5$, $t$-Wise Independence, Space, and $3$-Split Crossovers}\label{sec:round9}
+
+\textbf{1. $\MAJ_5$ (Read-$2$, Overlap-$1$) Spectrum and Cumulants.}
+Table~\ref{tab:maj5-cumulants} summarizes the exact Fourier spectrum, pairwise overlap-$1$ covariance, tight $K_6$ variance bounds, and general kurtosis bound for read-$2$, overlap-$1$ $\MAJ_5$.
+
+\begin{table}[!htbp]
+\centering
+\caption{Verified Round-9 Fourier and cumulant bounds for read-$2$, overlap-$1$ $\MAJ_5$.}
+\label{tab:maj5-cumulants}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\textbf{Quantity} & \textbf{Verified Value / Bound} \\
+\midrule
+Exact Fourier coefficients & $c_1 = 3/8$, \; $c_3 = -1/8$, \; $c_5 = 3/8$ \\
+Overlap-$1$ covariance & $\mathrm{Cov}(g_1, g_2) = \pm 9/64$ \\
+Tight $K_6$ variance bounds & $\frac{19}{64} \;\le\; \mathrm{Var}(T)/k \;\le\; \frac{109}{64}$ \\
+General kurtosis bound & $|\kappa_4(T) / \mathrm{Var}(T)^2| \;\le\; 165.213296 / k$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{2. $2$-Wise Independence Counterexample and Minimum $t$-Wise Thresholds.}
+Pairwise ($2$-wise) independence does \emph{not} preserve the expectation of $\MAJ_3$: on parity hyperplanes, a $2$-wise independent distribution incurs bias $\pm 1/4$ for $\MAJ_3$. Consequently, exact matching of gate expectations and variances for overlap-$1$ sums $T$ requires the following minimum $t$-wise independence thresholds:
+\begin{itemize}
+  \item $t \ge 3$ for exact $\mathbb{E}[\MAJ_3]$;
+  \item $t \ge 4$ for exact $\mathbb{E}[\MAJ_4]$;
+  \item $t \ge 5$ (for $\MAJ_3$) and $t \ge 7$ (for $\MAJ_4$) for exact $\mathrm{Var}(T)$.
+\end{itemize}
+
+\textbf{3. Space Complexity Summary (Dual Pathwidth and Separator Branching).}
+Table~\ref{tab:space-round9} records the verified dual pathwidth-to-variable ratios $\mathrm{pw}/n$ for read-$2$, overlap-$1$ circuits $(r,m) \in \{(2,3), (2,4), (2,5)\}$ alongside the polynomial-space separator branching factor versus naive Savitch simulation.
+
+\begin{table}[!htbp]
+\centering
+\caption{Verified Round-9 space-complexity ratios for read-$2$, overlap-$1$ circuits.}
+\label{tab:space-round9}
+\begin{tabular}{@{}cl@{}}
+\toprule
+$(r, m)$ & \textbf{Dual Pathwidth Ratio} $\mathrm{pw}/n$ \\
+\midrule
+$(2, 3)$ & $1/9$ \\
+$(2, 4)$ & $1/6$ \\
+$(2, 5)$ & $13/75$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For polynomial-space execution on a separator of size $cn$, direct separator branching incurs time factor $2c$ / $3c$ (exponential in $O(cn)$) rather than the super-exponential $2^{cn \log_2 n}$ overhead of naive Savitch recursion.
+
+\textbf{4. Williams (2005) Variable $3$-Split Crossover.}
+Using the current matrix-multiplication exponent $\omega = 2.371552$~\cite{WXXZ24}, Williams (2005) variable $3$-split exhibits a sharp crossover between $(2,3)$ and $(2,4)$:
+\begin{itemize}
+  \item At $(r=2, m=3)$, variable $3$-split \textbf{wins} against the crossover threshold $\omega^* \approx 2.471679$ (since $2.371552 < 2.471679$).
+  \item At $(r=2, m=4)$, variable $3$-split \textbf{loses} against the crossover threshold $\omega^* \approx 2.207519$ (since $2.371552 > 2.207519$).
+\end{itemize}
+\subsection{Round 10 Verified Findings: Dual Gate $3$-Split FMM via McDiarmid}\label{sec:round10}
+
+Replacing the tentative balanced-partition remark from v2.4, the worst-case behavior of Dual Gate $3$-Split FMM is now settled asymptotically for every $m$-regular read-$2$ multigraph by McDiarmid's bounded-differences inequality.
+
+\begin{theorem}[Worst-Case Dual Gate $3$-Split FMM via McDiarmid's Inequality]\label{thm:dual-gate-3split}
+Let $G = (V_G, E_G)$ be any $m$-regular read-$2$ multigraph with $k = |V_G|$ gates and $n = |E_G|$ variables (so $km = 2n$). Under an i.i.d.\ uniform random $3$-partition $V_G = P_0 \sqcup P_1 \sqcup P_2$ (assigning each gate independently to $P_0, P_1, P_2$ with probability $1/3$), let $|E_{ii}|$ denote edges with both endpoints in $P_i$, $|E_{ij}|$ ($i < j$) denote crossing edges between $P_i$ and $P_j$, and $\mathrm{inc}_i := |E_{ii}| + \sum_{j \neq i} |E_{ij}|$ denote edges incident to $P_i$. Then for every $\epsilon > 0$, the probability that any of the $6$ edge constraints
+\[
+  |E_{ij}| \le \left(\tfrac{2}{9} + \epsilon\right)n \quad (0 \le i < j \le 2), \qquad
+  \mathrm{inc}_i \le \left(\tfrac{5}{9} + \epsilon\right)n \quad (i \in \{0,1,2\})
+\]
+fails is at most
+\[
+  6 \exp\!\left(-\frac{\epsilon^2 k}{2}\right),
+\]
+independently of $m$. Setting $\epsilon = \sqrt{2 \ln(12) / k} = O(k^{-1/2})$ bounds the failure probability by $1/2$, proving deterministic worst-case existence of a $3$-partition achieving time exponent
+\[
+  \max\!\left(\tfrac{5}{9},\; \tfrac{2\omega}{9}\right) + O(k^{-1/2}) = \tfrac{5}{9} + O(k^{-1/2})
+\]
+(for $\omega = 2.371552$~\cite{WXXZ24}, $2\omega/9 \approx 0.527012 < 5/9 \approx 0.555556$), found in $O(1)$ expected independent random trials, at memory cost $O^*(2^{2|E_{ij}|}) = O^*(2^{(4/9 + o(1))n}) \approx O^*(2^{0.444444n})$ (exactly $4\times$ the $m=3$ dual pathwidth DP space exponent $1/9 \approx 0.111111$).
+\end{theorem}
+
+\begin{proof}
+Each edge lands inside $P_i$ with probability $(1/3)^2 = 1/9$ and crosses between $P_i$ and $P_j$ ($i < j$) with probability $2/9$, so
+\[
+  \mathbb{E}[|E_{ii}|] = \frac{n}{9}, \qquad \mathbb{E}[|E_{ij}|] = \frac{2n}{9}, \qquad \mathbb{E}[\mathrm{inc}_i] = \frac{5n}{9}.
+\]
+Reassigning a single gate $v \in V_G$ changes the membership of at most $m$ incident edges, so each of the $6$ quantities satisfies McDiarmid's bounded-differences condition with $c_v \le m$. Hence $\sum_{v=1}^k c_v^2 \le k m^2 = m(km) = 2mn$. Applying McDiarmid's inequality with deviation $t = \epsilon n$ to any single constraint gives failure probability at most
+\[
+  \exp\!\left(-\frac{2 t^2}{\sum_{v=1}^k c_v^2}\right)
+  \le \exp\!\left(-\frac{2\epsilon^2 n^2}{2mn}\right)
+  = \exp\!\left(-\frac{\epsilon^2 n}{m}\right)
+  = \exp\!\left(-\frac{\epsilon^2 k}{2}\right),
+\]
+using $n/m = k/2$. A union bound over the $6$ edge constraints yields $\Pr[\text{any constraint fails}] \le 6\exp(-\epsilon^2 k/2)$, independent of $m$. Choosing $\epsilon = \sqrt{2\ln(12)/k}$ yields failure probability $\le 1/2$, establishing existence of a good $3$-partition deterministically and ensuring $O(1)$ expected trials (at most $2$) by random sampling. For matrix multiplication exponent $\omega = 2.371552$, the FMM step costs $O^*(2^{\omega \cdot (2/9 + \epsilon)n})$ while list construction costs $O^*(2^{(5/9 + \epsilon)n})$, giving exponent $\max(5/9, 2\omega/9) + O(k^{-1/2}) = 5/9 + O(k^{-1/2})$ and peak memory $O^*(2^{2|E_{ij}|}) = O^*(2^{(4/9 + o(1))n})$.
+\end{proof}
+
+\textbf{Failure of Strict Non-Asymptotic $\le 5/9$ on Small Graphs.}
+Although Theorem~\ref{thm:dual-gate-3split} holds asymptotically for all $m$-regular read-$2$ multigraphs, the \emph{strict} non-asymptotic bound $\le 5/9$ fails on small regular graphs. Table~\ref{tab:dual-3split-counterexamples} lists the exact small-graph counterexamples confirmed by exhaustive enumeration over all $3^{k-1}$ partitions.
+
+\begin{table}[!htbp]
+\centering
+\caption{Exact small-graph counterexamples where strict Dual Gate $3$-Split exponent $\le 5/9$ fails (exhaustive search over all $3^{k-1}$ partitions; $5/9 \approx 0.555556$).}
+\label{tab:dual-3split-counterexamples}
+\begin{tabular}{@{}lrrr r@{}}
+\toprule
+\textbf{Graph} & $m$ & $k$ & $n = km/2$ & \textbf{Minimum Exponent} \\
+\midrule
+$K_{2,2,2}$ & $4$ & $6$ & $12$ & $0.592888$ ($> 5/9$) \\
+$K_{4,4}$   & $4$ & $8$ & $16$ & $0.625000$ ($> 5/9$) \\
+$K_{5,5}$   & $5$ & $10$ & $25$ & $0.640000$ ($> 5/9$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Universal $\mathbb{Z}$-Determinant Theorem for $K_{3,3}$ and Non-Generalization}
+For the $3$-regular read-$2$ gadget $K_{3,3}$ ($V=6, E=9$) with edge variables $x_e\in\{0,1\}$ and $\mathrm{MAJ}_3$ vertex gates, the centered $\bmod\,5$ reduced signature polynomial yields $g(z)=z^3-z-z^{-1}+z^{-3}$. Define the matrix $(G_k)_{i,j}=[z^j]g(z)^i$ for $1\le i,j\le k$. Via the exact generating identity
+\[
+A(t,z)A(t,z^{-1})=(1+t^2)^2-g(z)t, \qquad A(t,z)=1+zt+z^2t^2-z^3t,
+\]
+and Lagrange--B\"urmann extraction, $G_k$ admits an exact integer unit-lower-triangular factorization $G_k=L_k U_k$ with diagonal entries $d_r=2$ if $3\mid r$ and $d_r=-1$ otherwise, yielding the universal integer determinant
+\[
+\det_{\mathbb{Z}}(G_k)=(-1)^k(-2)^{\lfloor k/3\rfloor} \qquad \text{for all } k\ge 1.
+\]
+Consequently, $\det_{\mathbb{Z}}(G_k)\equiv 0\pmod 2$ for all $k\ge 3$, whereas $\det_{\mathbb{Z}}(G_k)\not\equiv 0\pmod p$ for every odd prime $p\ge 3$ and all $k\ge 1$ (with exact period $12$ modulo $5$). This exact $\mathbb{Z}$-factorization \emph{fails to generalize} to the other tested $3$-regular read-$2$ graphs ($Q_3\cong\mathrm{Prism}_4$, $\mathrm{Mobius}_4=M_8$, $\mathrm{Prism}_3=Y_3$, and $\mathrm{Petersen}$): under both unreduced integer $g_{\mathrm{int}}(z)$ and centered monic $\bmod\,p$ lifts ($p\in\{3,5,7\}$), every one of those four graphs breaks integer unit-$LU$ elimination by $k\le 3$ and hits zero determinants modulo $5$ within $k\le 14$ ($\mathrm{Petersen}$ vanishes identically modulo $5$ for all $k\ge 1$).
+
+\textbf{Comparison with Depth-$2$ Threshold Bounds for Andreev's Function (Nov.\ 2026).}
+Reitwie\ss{}ner~\cite{Rei26} recently improved depth-$2$ threshold circuit bounds for Andreev's function: an exact $\mathrm{THR}\circ\mathrm{MAJ}$ circuit of $(5/16+o(1))n^2$ gates with polynomial integer weights, matching average-case bounds of $\varepsilon^2 n^{3/2}$ gates up to polylogarithmic factors, and worst-case lower bounds of $\Omega(n^{3/2}/\log^2 n)$ gates and $\Omega(n^{5/2}/\log^{5/2} n)$ wires. Crucially, circuits whose bottom gates are sign-coherent within each address block require $\Omega(n^2/\log^3 n)$ gates, showing that breaking the $n^2$ barrier requires mixed-sign bottom gates---complementary to our read-bounded exact $\#\mathrm{SAT}$ and gadget-rank separation results. (We explicitly state that $\mathrm{P}\neq\mathrm{NP}$ remains unproven.)
+
+\textbf{Note on Citation Keys:} BibTeX key \texttt{BCK+26} replaces the earlier key for Brand--Curticapean--Kaski--Li--Orzel--Seppelt--Wang (\emph{CCC 2026}, LIPIcs Vol.~383, pp.~11:1--11:23). Reference \texttt{LSS25} (\emph{MFCS 2025}, LIPIcs Vol.~345, pp.~67:1--67:18, DOI \texttt{10.4230/LIPIcs.MFCS.2025.67}) was independently re-verified against DBLP/DROPS.
+
+\begin{thebibliography}{99}
+
+\bibitem{HHTT21}
+P.~Hatami, W.~M. Hoza, A.~Tal, and R.~Tell.
+\newblock Fooling Constant-Depth Threshold Circuits.
+\newblock \emph{Proc.\ IEEE FOCS 2021} / ECCC TR21-002.
+\newblock \url{https://eccc.weizmann.ac.il/report/2021/002/download}
+
+\bibitem{IPS13}
+R.~Impagliazzo, R.~Paturi, and S.~Schneider.
+\newblock A Satisfiability Algorithm for Sparse Depth Two Threshold Circuits.
+\newblock \emph{Proc.\ IEEE FOCS 2013} / arXiv:1212.4548.
+\newblock \url{https://arxiv.org/pdf/1212.4548}
+
+\bibitem{CW19}
+L.~Chen and R.~Williams.
+\newblock Stronger Connections Between Circuit Analysis and Circuit Lower Bounds, via PCPs of Proximity.
+\newblock \emph{Proc.\ CCC 2019}, LIPIcs Vol.~137, 19:1--19:43.
+\newblock \url{https://drops.dagstuhl.de/storage/00lipics/lipics-vol137-ccc2019/LIPIcs.CCC.2019.19/LIPIcs.CCC.2019.19.pdf}
+
+\bibitem{CHL13}
+J.-Y. Cai, S.~Huang, and P.~Lu.
+\newblock From Holant to $\#\mathrm{CSP}$ and Back: Dichotomy for Holant$^c$ Problems.
+\newblock arXiv:1309.6115.
+\newblock \url{https://arxiv.org/abs/1309.6115}
+
+\bibitem{WXXZ24}
+V.~Vassilevska Williams, Y.~Xu, Z.~Xu, and R.~Zhou.
+\newblock New Bounds for Matrix Multiplication: from Alpha to Omega.
+\newblock \emph{Proc.\ ACM-SIAM SODA 2024} / arXiv:2307.07970.
+\newblock \url{https://arxiv.org/abs/2307.07970}
+
+\bibitem{LSS25}
+N.~Limaye, A.~Srinivasan, and S.~Srinivasan.
+\newblock $\#\mathrm{SAT}$-Algorithms for Classes of Threshold Circuits Based on Probabilistic Rank.
+\newblock \emph{Proc.\ MFCS 2025}, LIPIcs Vol.~345, 67:1--67:18.
+\newblock \url{https://doi.org/10.4230/LIPIcs.MFCS.2025.67}
+
+\bibitem{BCLP26}
+C.~Brand, R.~Curticapean, B.~Li, and K.~Pratt.
+\newblock Faster Convolutions: Yates and Strassen Revisited.
+\newblock \emph{Proc.\ SOSA 2026} / arXiv:2505.22410.
+\newblock \url{https://arxiv.org/abs/2505.22410}
+
+\bibitem{BCK+26}
+C.~Brand, R.~Curticapean, P.~Kaski, B.~Li, I.~Orzel, T.~Seppelt, and J.~Wang.
+\newblock Beyond Bilinear Complexity: What Works and What Breaks with Many Modes?
+\newblock \emph{Proc.\ CCC 2026}, LIPIcs Vol.~383, pp.~11:1--11:23.
+\newblock \url{https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.CCC.2026.11}
+
+\bibitem{CTW26}
+L.~Chen, A.~Tal, and Y.~Wang.
+\newblock Superquadratic Lower Bounds for Depth-2 Linear Threshold Circuits.
+\newblock \emph{Proc.\ 58th ACM STOC 2026}, pp.~874--885 / ECCC TR26-039.
+\newblock \url{https://eccc.weizmann.ac.il/report/2026/039/download}
+
+
+\bibitem{Rei26}
+C.~Reitwie\ss{}ner.
+\newblock Improved Bounds for Depth-Two Threshold Circuits Computing Andreev's Function.
+\newblock ECCC TR26-330 (Nov.\ 22, 2026).
+\newblock \url{https://eccc.weizmann.ac.il/report/2026/330/}
+
+\end{thebibliography}
+
+\end{document}

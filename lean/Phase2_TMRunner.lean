@@ -153,3 +153,10 @@ theorem compl_time {L : Language} {t : ℕ → ℕ} (h : DecidableInTime L t) :
     rfl
 
 end PvsNPPhase2
+
+#print axioms PvsNPPhase2.splitLeadingTrues_spec
+#print axioms PvsNPPhase2.decodePair_encodePair
+#print axioms PvsNPPhase2.runInSteps_mono
+#print axioms PvsNPPhase2.congr_dec
+#print axioms PvsNPPhase2.runInSteps_flipMachine
+#print axioms PvsNPPhase2.compl_time

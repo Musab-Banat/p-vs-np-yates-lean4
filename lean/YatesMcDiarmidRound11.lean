@@ -1,7 +1,7 @@
 /-!
   File: YatesMcDiarmidRound11.lean
   Target: Lean 4.36.0 core only (zero Mathlib imports, zero external imports)
-  STATUS: UNCOMPILED
+  STATUS: UNCOMPILED (Layer-1 audited)
   Description:
     Exact natural/integer and cross-multiplied rational arithmetic for Round 11
     (McDiarmid bounded-difference concentration and 3-partition exponent bounds
@@ -39,11 +39,11 @@ abbrev ratLe (a b c d : Nat) : Prop :=
   a * d ≤ c * b
 
 /-- Exact rational equality `a / b = c / d` on `Nat` via `a * d = c * b`. -/
-def ratEq (a b c d : Nat) : Prop :=
+abbrev ratEq (a b c d : Nat) : Prop :=
   a * d = c * b
 
 /-- Exact rational strict inequality `a / b > c / d` on `Nat` via `a * d > c * b`. -/
-def ratGt (a b c d : Nat) : Prop :=
+abbrev ratGt (a b c d : Nat) : Prop :=
   a * d > c * b
 
 /-! ## 1. Bounded-difference & regularity identities

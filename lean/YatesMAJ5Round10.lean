@@ -1,7 +1,7 @@
 /-!
   File: YatesMAJ5Round10.lean
   Target: Lean 4.36.0 core only (zero Mathlib imports, zero external imports)
-  STATUS: UNCOMPILED
+  STATUS: UNCOMPILED (Layer-1 audited)
   Description:
     Exact natural/integer and cross-multiplied rational arithmetic for MAJ_5 on
     5-regular signed graphs (read-2, overlap-1), K_4 fourth cumulants with
@@ -30,7 +30,7 @@ abbrev ratLe (a b c d : Nat) : Prop :=
   a * d ≤ c * b
 
 /-- Exact rational equality `a / b = c / d` on `Nat` via `a * d = c * b`. -/
-def ratEq (a b c d : Nat) : Prop :=
+abbrev ratEq (a b c d : Nat) : Prop :=
   a * d = c * b
 
 /-- Map Boolean input to {-1, +1}. -/
@@ -193,8 +193,8 @@ theorem maj5_total_inf_reduced : ratEq totalInfNum64Maj5 64 15 8 := by decide
     All-`-1`: `E[T] = 0`, `Var(T) = 37/16`, `E[T^4] = 241/16`, `κ4 = -251/256`.
 -/
 
-theorem maj5_5reg_lower_num : (64 : Int) - 45 = 19 := by omega
-theorem maj5_5reg_upper_num : (64 : Int) + 45 = 109 := by omega
+theorem maj5_5reg_lower_num : (64 : Int) - 45 = 19 := by decide
+theorem maj5_5reg_upper_num : (64 : Int) + 45 = 109 := by decide
 theorem maj5_5reg_bounds_ordered : ratLe 19 64 109 64 := by decide
 
 /-- For any `k` vertices and edge-sign sum `S` with `-5k ≤ 2S ≤ 5k`:
@@ -342,8 +342,8 @@ theorem maj3_even_count_eq    : maj3EvenCount = 1 := by decide
 theorem maj3_uniform_prob_half : ratEq 4 8 1 2 := by decide
 theorem maj3_odd_gt_half       : ratLt 1 2 3 4 := by decide
 theorem maj3_even_lt_half      : ratLt 1 4 1 2 := by decide
-theorem maj3_odd_bias_pos      : (3 : Int) - 2 = 1 := by omega
-theorem maj3_even_bias_neg     : (1 : Int) - 2 = -1 := by omega
+theorem maj3_odd_bias_pos      : (3 : Int) - 2 = 1 := by decide
+theorem maj3_even_bias_neg     : (1 : Int) - 2 = -1 := by decide
 
 end YatesMAJ5Round10
 

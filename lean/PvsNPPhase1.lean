@@ -212,3 +212,13 @@ theorem time_hierarchy_abstract (H : TimeHierarchySkeleton)
   cases hval : H.eval c x <;> simp [hval] at heq
 
 end PvsNPPhase1
+
+#print axioms PvsNPPhase1.length_encodePair
+#print axioms PvsNPPhase1.encodePair_inj
+#print axioms PvsNPPhase1.KarpRed.trans
+#print axioms PvsNPPhase1.ClassP.of_karpRed
+#print axioms PvsNPPhase1.ClassP.compl
+#print axioms PvsNPPhase1.P_subset_NP
+#print axioms PvsNPPhase1.P_eq_NP_imp_NP_eq_coNP
+#print axioms PvsNPPhase1.no_fixed_diag
+#print axioms PvsNPPhase1.time_hierarchy_abstract
