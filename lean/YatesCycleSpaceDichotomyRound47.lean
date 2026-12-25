@@ -54,7 +54,7 @@ theorem symDiff_involution :
     have hlen : as.length = bs.length := Nat.succ.inj h
     have ih := symDiff_involution as bs hlen
     simp only [symDiff, ih]
-    cases a <;> cases b <;> decide
+    cases a <;> cases b <;> rfl
 
 /-- Sign-reversing property: if `C_0` is an odd cycle (`edgeParity C_0 = true`),
     then `C ↦ C △ C_0` strictly flips the edge-count parity of `C`. -/

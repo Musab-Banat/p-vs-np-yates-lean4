@@ -192,14 +192,14 @@ theorem incident_double_count : 3 * incidentScaled = internalTotalScaled + 2 * c
 
   With the current best upper bound `ω ≤ 2371339 / 1000000`:
     `2 * 2371339 = 4742678 < 5000000 = 5 * 1000000`,
-  hence `2ω / 9 < 5 / 9` with exact scaled margin `256896 / 9000000`.
+  hence `2ω / 9 < 5 / 9` with exact scaled margin `257322 / 9000000`.
 -/
 
 def omegaNum : Nat := 2371339
 def omegaDen : Nat := 1000000
 
 theorem two_omega_lt_five_scaled : 2 * omegaNum < 5 * omegaDen := by decide
-theorem two_omega_margin_scaled  : 5 * omegaDen - 2 * omegaNum = 256896 := by rfl
+theorem two_omega_margin_scaled  : 5 * omegaDen - 2 * omegaNum = 257322 := by rfl
 theorem two_omega_div9_lt_5_9    : ratLt (2 * omegaNum) (9 * omegaDen) 5 9 := by decide
 
 /-- Parametric monotonicity: any `w ≤ 2371339` satisfies `2 * w < 5 * 1000000`. -/

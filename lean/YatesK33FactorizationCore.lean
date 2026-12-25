@@ -60,10 +60,17 @@ def biMul (p q : List BiTerm) : List BiTerm :=
   p.foldr (fun (a1, b1, c1) acc =>
     (q.map fun (a2, b2, c2) => (a1 + a2, b1 + b2, c1 * c2)) ++ acc) []
 
-/-- Multiply two univariate Laurent polynomials represented as `LTerm` lists. -/
+/-- Insert a term into a Laurent polynomial list, merging like exponents. -/
+def lInsert (b c : Int) : List LTerm → List LTerm
+  | [] => [(b, c)]
+  | (b', c') :: rest =>
+    if b == b' then (b', c' + c) :: rest
+    else (b', c') :: lInsert b c rest
+
+/-- Multiply two univariate Laurent polynomials represented as `LTerm` lists (collecting like terms). -/
 def lMul (p q : List LTerm) : List LTerm :=
-  p.foldr (fun (b1, c1) acc =>
-    (q.map fun (b2, c2) => (b1 + b2, c1 * c2)) ++ acc) []
+  p.foldl (fun acc (b1, c1) =>
+    q.foldl (fun acc2 (b2, c2) => lInsert (b1 + b2) (c1 * c2) acc2) acc) []
 
 /-- Compute `p^n` for a univariate Laurent polynomial. -/
 def lPow (p : List LTerm) : Nat → List LTerm
@@ -195,7 +202,8 @@ theorem L6_mul_U6_eq_G6 :
 /-- Exact integer LU factorization directly against `[z^j] g(z)^i`. -/
 theorem L6_mul_U6_eq_G6_from_g :
     ∀ (i j : Fin 6), mat6Mul L6 U6 i j = G6_from_g i j := by
-  decide
+  intro i j
+  rw [L6_mul_U6_eq_G6 i j, G6_eq_G6_from_g i j]
 
 /-! ## Section 4: Diagonal product recurrence and general parametric theorem -/
 
@@ -254,11 +262,13 @@ private theorem diagProd_eq_closed_triple (m : Nat) :
       have := three_mul_add_div (m + 1) 0 (by decide : 0 < 3)
       simpa using this
     have hdiv1 : (3 * m + 4) / 3 = m + 1 := by
-      have := three_mul_add_div (m + 1) 1 (by decide : 1 < 3)
-      simpa using this
+      have heq : 3 * m + 4 = 3 * (m + 1) + 1 := by omega
+      rw [heq]
+      exact three_mul_add_div (m + 1) 1 (by decide : 1 < 3)
     have hdiv2 : (3 * m + 5) / 3 = m + 1 := by
-      have := three_mul_add_div (m + 1) 2 (by decide : 2 < 3)
-      simpa using this
+      have heq : 3 * m + 5 = 3 * (m + 1) + 2 := by omega
+      rw [heq]
+      exact three_mul_add_div (m + 1) 2 (by decide : 2 < 3)
     have hd3 : diagRec (3 * m + 3) = 2 := by
       unfold diagRec
       have hmod : (3 * m + 3) % 3 = 0 := by
@@ -268,14 +278,16 @@ private theorem diagProd_eq_closed_triple (m : Nat) :
     have hd4 : diagRec (3 * m + 4) = -1 := by
       unfold diagRec
       have hmod : (3 * m + 4) % 3 = 1 := by
-        have := three_mul_add_mod (m + 1) 1 (by decide : 1 < 3)
-        simpa using this
+        have heq : 3 * m + 4 = 3 * (m + 1) + 1 := by omega
+        rw [heq]
+        exact three_mul_add_mod (m + 1) 1 (by decide : 1 < 3)
       simp [hmod]
     have hd5 : diagRec (3 * m + 5) = -1 := by
       unfold diagRec
       have hmod : (3 * m + 5) % 3 = 2 := by
-        have := three_mul_add_mod (m + 1) 2 (by decide : 2 < 3)
-        simpa using this
+        have heq : 3 * m + 5 = 3 * (m + 1) + 2 := by omega
+        rw [heq]
+        exact three_mul_add_mod (m + 1) 2 (by decide : 2 < 3)
       simp [hmod]
     have hdiv_prev : (3 * m + 2) / 3 = m :=
       three_mul_add_div m 2 (by decide : 2 < 3)
@@ -352,8 +364,7 @@ theorem diagProd_eq_closed (k : Nat) :
     rw [hk]
     exact ht.2.2
   | r + 3 =>
-    have : False := Nat.not_lt_of_ge (Nat.le_add_left 3 r) (hr ▸ hlt)
-    exact False.elim this
+    omega
 
 end YatesK33FactorizationCore
 
