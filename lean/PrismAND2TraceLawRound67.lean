@@ -69,7 +69,23 @@ theorem matMul_assoc (A B C : Mat4) :
 theorem N3_eq_cayley :
     matPow N 3 = matSub (matSmul 16 (matPow N 2)) (matSmul 128 N) := by
   funext i j
-  fin_cases i <;> fin_cases j <;> decide
+  match i, j with
+  | ⟨0, _⟩, ⟨0, _⟩ => decide
+  | ⟨0, _⟩, ⟨1, _⟩ => decide
+  | ⟨0, _⟩, ⟨2, _⟩ => decide
+  | ⟨0, _⟩, ⟨3, _⟩ => decide
+  | ⟨1, _⟩, ⟨0, _⟩ => decide
+  | ⟨1, _⟩, ⟨1, _⟩ => decide
+  | ⟨1, _⟩, ⟨2, _⟩ => decide
+  | ⟨1, _⟩, ⟨3, _⟩ => decide
+  | ⟨2, _⟩, ⟨0, _⟩ => decide
+  | ⟨2, _⟩, ⟨1, _⟩ => decide
+  | ⟨2, _⟩, ⟨2, _⟩ => decide
+  | ⟨2, _⟩, ⟨3, _⟩ => decide
+  | ⟨3, _⟩, ⟨0, _⟩ => decide
+  | ⟨3, _⟩, ⟨1, _⟩ => decide
+  | ⟨3, _⟩, ⟨2, _⟩ => decide
+  | ⟨3, _⟩, ⟨3, _⟩ => decide
 
 /-- Exact matrix recurrence: `N^(k+3) = 16·N^(k+2) - 128·N^(k+1)` for all `k : Nat`. -/
 theorem Npow_recurrence (k : Nat) :

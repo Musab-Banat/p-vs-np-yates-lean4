@@ -24,12 +24,12 @@ def maj3 (a b c : Bool) : Bool :=
 /-- Exact Fourier identity for `(-1)^{MAJ_3(a,b,c)}` on all 8 inputs. -/
 theorem maj3_fourier_id (a b c : Bool) :
     2 * spin (maj3 a b c) = spin a + spin b + spin c - spin a * spin b * spin c := by
-  cases a <;> cases b <;> cases c <;> decide
+  cases a <;> cases b <;> cases c <;> rfl
 
 /-- Exact divisibility by 2 of the Fourier numerator on all 8 inputs. -/
 theorem maj3_fourier_even (a b c : Bool) :
     (spin a + spin b + spin c - spin a * spin b * spin c) % 2 = 0 := by
-  cases a <;> cases b <;> cases c <;> decide
+  cases a <;> cases b <;> cases c <;> rfl
 
 /-- For any 3-regular bipartite graph `(L ∪ R, E)` with `|L| = |R|`,
     any odd-degree spanning subgraph `S` has equal numbers of degree-3 vertices
@@ -94,7 +94,7 @@ theorem maj5_fourier_id (a b c d e : Bool) :
               x0*x3*x4 + x1*x2*x3 + x1*x2*x4 + x1*x3*x4 + x2*x3*x4
     let e5 := x0*x1*x2*x3*x4
     16 * spin (maj5 a b c d e) = 6 * e1 - 2 * e3 + 6 * e5 := by
-  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> decide
+  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> rfl
 
 /-- Small binomial coefficient helper in pure Lean 4 Core. -/
 def binomNat : Nat -> Nat -> Nat
