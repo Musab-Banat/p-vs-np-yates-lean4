@@ -15,7 +15,7 @@ jobs:
         run: |
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Compile & Audit verified pure-Core Lean 4.36.0 files (8/19)
+      - name: Compile & Audit verified pure-Core Lean 4.36.0 files (16/24)
         run: |
           set -euo pipefail
           FILES=(
@@ -27,6 +27,14 @@ jobs:
             lean/YatesMAJ4Round8.lean
             lean/YatesPetersenMajMajRound36.lean
             lean/YatesSpaceFMMRound9.lean
+            lean/YatesCycleSpaceDichotomyRound47.lean
+            lean/YatesHadamardSubdivRound51.lean
+            lean/YatesSubdivPeriodicityRound53.lean
+            lean/Yates16GateClassRound56.lean
+            lean/YatesK33FactorizationCore.lean
+            lean/YatesK4Mod5Round15.lean
+            lean/YatesMAJ5Round10.lean
+            lean/YatesMcDiarmidRound11.lean
           )
           ALLOWED='propext|Classical\.choice|Quot\.sound'
           for f in "${FILES[@]}"; do
@@ -35,7 +43,7 @@ jobs:
             OUT="$(lean "$f" 2>&1)" || RC=$?
             echo "$OUT"
             if [ "$RC" -ne 0 ]; then exit "$RC"; fi
-            if echo "$OUT" | grep -Eq 'sorryAx|ofReduceBool|trustCompiler|_native\.'; then
+            if echo "$OUT" | grep -Eq 'sorryAx|ofReduceBool|trustCompiler|bv_decide|_native\.'; then
               echo "FAIL: Forbidden axiom in $f!" >&2
               exit 1
             fi
@@ -47,4 +55,4 @@ jobs:
               fi
             fi
           done
-          echo "=== PASS: ${#FILES[@]}/19 pure-Core Lean files verified on v4.36.0 ==="
+          echo "=== PASS: ${#FILES[@]}/24 pure-Core Lean files verified on v4.36.0 ==="
