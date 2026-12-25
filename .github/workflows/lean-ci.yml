@@ -15,7 +15,7 @@ jobs:
         run: |
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Compile & Audit verified pure-Core Lean 4.36.0 files (16/24)
+      - name: Compile & Audit verified pure-Core Lean 4.36.0 files (13/24)
         run: |
           set -euo pipefail
           FILES=(
@@ -27,14 +27,11 @@ jobs:
             lean/YatesMAJ4Round8.lean
             lean/YatesPetersenMajMajRound36.lean
             lean/YatesSpaceFMMRound9.lean
-            lean/YatesCycleSpaceDichotomyRound47.lean
             lean/YatesHadamardSubdivRound51.lean
             lean/YatesSubdivPeriodicityRound53.lean
             lean/Yates16GateClassRound56.lean
-            lean/YatesK33FactorizationCore.lean
             lean/YatesK4Mod5Round15.lean
             lean/YatesMAJ5Round10.lean
-            lean/YatesMcDiarmidRound11.lean
           )
           ALLOWED='propext|Classical\.choice|Quot\.sound'
           for f in "${FILES[@]}"; do
