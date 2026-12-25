@@ -70,35 +70,44 @@ theorem N3_eq_cayley :
     matPow N 3 = matSub (matSmul 16 (matPow N 2)) (matSmul 128 N) := by
   funext i j
   match i, j with
-  | ⟨0, _⟩, ⟨0, _⟩ => decide
-  | ⟨0, _⟩, ⟨1, _⟩ => decide
-  | ⟨0, _⟩, ⟨2, _⟩ => decide
-  | ⟨0, _⟩, ⟨3, _⟩ => decide
-  | ⟨1, _⟩, ⟨0, _⟩ => decide
-  | ⟨1, _⟩, ⟨1, _⟩ => decide
-  | ⟨1, _⟩, ⟨2, _⟩ => decide
-  | ⟨1, _⟩, ⟨3, _⟩ => decide
-  | ⟨2, _⟩, ⟨0, _⟩ => decide
-  | ⟨2, _⟩, ⟨1, _⟩ => decide
-  | ⟨2, _⟩, ⟨2, _⟩ => decide
-  | ⟨2, _⟩, ⟨3, _⟩ => decide
-  | ⟨3, _⟩, ⟨0, _⟩ => decide
-  | ⟨3, _⟩, ⟨1, _⟩ => decide
-  | ⟨3, _⟩, ⟨2, _⟩ => decide
-  | ⟨3, _⟩, ⟨3, _⟩ => decide
+  | ⟨0, _⟩, ⟨0, _⟩ => rfl
+  | ⟨0, _⟩, ⟨1, _⟩ => rfl
+  | ⟨0, _⟩, ⟨2, _⟩ => rfl
+  | ⟨0, _⟩, ⟨3, _⟩ => rfl
+  | ⟨1, _⟩, ⟨0, _⟩ => rfl
+  | ⟨1, _⟩, ⟨1, _⟩ => rfl
+  | ⟨1, _⟩, ⟨2, _⟩ => rfl
+  | ⟨1, _⟩, ⟨3, _⟩ => rfl
+  | ⟨2, _⟩, ⟨0, _⟩ => rfl
+  | ⟨2, _⟩, ⟨1, _⟩ => rfl
+  | ⟨2, _⟩, ⟨2, _⟩ => rfl
+  | ⟨2, _⟩, ⟨3, _⟩ => rfl
+  | ⟨3, _⟩, ⟨0, _⟩ => rfl
+  | ⟨3, _⟩, ⟨1, _⟩ => rfl
+  | ⟨3, _⟩, ⟨2, _⟩ => rfl
+  | ⟨3, _⟩, ⟨3, _⟩ => rfl
 
 /-- Exact matrix recurrence: `N^(k+3) = 16·N^(k+2) - 128·N^(k+1)` for all `k : Nat`. -/
 theorem Npow_recurrence (k : Nat) :
     matPow N (k + 3) = matSub (matSmul 16 (matPow N (k + 2))) (matSmul 128 (matPow N (k + 1))) := by
   induction k with
   | zero =>
-    simpa [matPow, matMul, matId] using N3_eq_cayley
+    have hN1 : matMul matId N = N := by
+      funext i j
+      match i, j with
+      | ⟨0, _⟩, ⟨0, _⟩ | ⟨0, _⟩, ⟨1, _⟩ | ⟨0, _⟩, ⟨2, _⟩ | ⟨0, _⟩, ⟨3, _⟩
+      | ⟨1, _⟩, ⟨0, _⟩ | ⟨1, _⟩, ⟨1, _⟩ | ⟨1, _⟩, ⟨2, _⟩ | ⟨1, _⟩, ⟨3, _⟩
+      | ⟨2, _⟩, ⟨0, _⟩ | ⟨2, _⟩, ⟨1, _⟩ | ⟨2, _⟩, ⟨2, _⟩ | ⟨2, _⟩, ⟨3, _⟩
+      | ⟨3, _⟩, ⟨0, _⟩ | ⟨3, _⟩, ⟨1, _⟩ | ⟨3, _⟩, ⟨2, _⟩ | ⟨3, _⟩, ⟨3, _⟩ => rfl
+    change matPow N 3 = matSub (matSmul 16 (matPow N 2)) (matSmul 128 (matMul matId N))
+    rw [hN1]
+    exact N3_eq_cayley
   | succ k ih =>
     change matMul (matPow N (k + 3)) N =
       matSub (matSmul 16 (matMul (matPow N (k + 2)) N)) (matSmul 128 (matMul (matPow N (k + 1)) N))
     rw [ih]
     funext i j
-    simp [matMul, matSub, matSmul, Int.sub_mul, Int.add_mul, Int.mul_add, Int.mul_assoc]
+    simp [matMul, matSub, matSmul, Int.sub_mul, Int.mul_add, Int.mul_assoc]
     omega
 
 /-- Trace recurrence: `tr(N^(k+3)) = 16·tr(N^(k+2)) - 128·tr(N^(k+1))` for all `k : Nat`. -/
@@ -140,10 +149,11 @@ theorem gSeq_recurrence (k : Nat) :
   have h2 : (8 : Int) ^ (k + 2) = 8 * (8 : Int) ^ (k + 1) := by
     rw [show k + 2 = (k + 1) + 1 from rfl, Int.pow_succ]
     omega
-  rw [h1, h2, hr]
-  have hp : (8 : Int) ^ (k + 1) = (8 : Int) ^ (k + 1) := rfl
-  rw [Int.mul_sub]
-  simp only [Int.mul_assoc, Int.mul_left_comm, Int.mul_comm]
+  rw [h1, h2]
+  have hr' : gaussRe (k + 3) = 2 * gaussRe (k + 2) - 2 * gaussRe (k + 1) := by
+    simpa [show k + 1 + 1 = k + 2 from rfl] using hr
+  rw [hr', Int.mul_sub]
+  simp only [Int.mul_assoc, Int.mul_left_comm]
   omega
 
 /-- Main Infinite-Family Theorem: `∀ k ≥ 1, tr(N^k) = 2 * 8^k * Re((1 + i)^k)`. -/

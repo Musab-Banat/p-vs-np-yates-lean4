@@ -121,11 +121,104 @@ def parityBias5RegBip (m00 m01 m10 m11 : Nat) : Int :=
           let sgn : Int := if (l0 + l1 + r0 + r1) % 2 == 0 then 1 else -1
           a3 + sgn * c00 * c01 * c10 * c11) a2) a1) a0) 0
 
-theorem maj5_bias_3223_eq : parityBias5RegBip 3 2 2 3 = 448 := by decide
-theorem maj5_bias_4114_eq : parityBias5RegBip 4 1 1 4 = 544 := by decide
+private def pTerm (m00 m01 m10 m11 w00 w01 w10 w11 : Nat) : Int :=
+  let c00 := Int.ofNat (binomNat m00 w00)
+  let c01 := Int.ofNat (binomNat m01 w01)
+  let c10 := Int.ofNat (binomNat m10 w10)
+  let c11 := Int.ofNat (binomNat m11 w11)
+  let l0 := if w00 + w01 >= 3 then 1 else 0
+  let l1 := if w10 + w11 >= 3 then 1 else 0
+  let r0 := if w00 + w10 >= 3 then 1 else 0
+  let r1 := if w01 + w11 >= 3 then 1 else 0
+  let sgn : Int := if (l0 + l1 + r0 + r1) % 2 == 0 then 1 else -1
+  sgn * c00 * c01 * c10 * c11
+
+private def pRow (m00 m01 m10 m11 w00 : Nat) : Int :=
+  (List.range (m01 + 1)).foldl (fun a1 w01 =>
+    (List.range (m10 + 1)).foldl (fun a2 w10 =>
+      (List.range (m11 + 1)).foldl (fun a3 w11 =>
+        a3 + pTerm m00 m01 m10 m11 w00 w01 w10 w11) a2) a1) 0
+
+private theorem foldl_shift_add {α : Type} (l : List α) (f : α → Int → Int)
+    (hadd : ∀ x a, f x a = a + f x 0) (a : Int) :
+    l.foldl (fun s x => f x s) a = a + l.foldl (fun s x => f x s) 0 := by
+  induction l generalizing a with
+  | nil => simp
+  | cons x xs ih =>
+    simp only [List.foldl_cons]
+    rw [ih (f x a), ih (f x 0), hadd x a, Int.add_assoc]
+
+private theorem pBias_eq_rows (m00 m01 m10 m11 : Nat) :
+    parityBias5RegBip m00 m01 m10 m11 =
+      (List.range (m00 + 1)).foldl (fun s w00 => s + pRow m00 m01 m10 m11 w00) 0 := by
+  unfold parityBias5RegBip
+  have hrow : ∀ w00 a0,
+      (List.range (m01 + 1)).foldl (fun a1 w01 =>
+        (List.range (m10 + 1)).foldl (fun a2 w10 =>
+          (List.range (m11 + 1)).foldl (fun a3 w11 =>
+            a3 + pTerm m00 m01 m10 m11 w00 w01 w10 w11) a2) a1) a0 =
+        a0 + pRow m00 m01 m10 m11 w00 := by
+    intro w00 a0
+    unfold pRow
+    apply foldl_shift_add
+    intro w01 a1
+    apply foldl_shift_add
+    intro w10 a2
+    apply foldl_shift_add
+    intro w11 a3
+    simp [pTerm]
+  have hcongr : ∀ (L : List Nat) (a : Int),
+      L.foldl (fun a0 w00 =>
+        let c00 := Int.ofNat (binomNat m00 w00)
+        (List.range (m01 + 1)).foldl (fun a1 w01 =>
+          let c01 := Int.ofNat (binomNat m01 w01)
+          (List.range (m10 + 1)).foldl (fun a2 w10 =>
+            let c10 := Int.ofNat (binomNat m10 w10)
+            (List.range (m11 + 1)).foldl (fun a3 w11 =>
+              let c11 := Int.ofNat (binomNat m11 w11)
+              let l0 := if w00 + w01 >= 3 then 1 else 0
+              let l1 := if w10 + w11 >= 3 then 1 else 0
+              let r0 := if w00 + w10 >= 3 then 1 else 0
+              let r1 := if w01 + w11 >= 3 then 1 else 0
+              let sgn : Int := if (l0 + l1 + r0 + r1) % 2 == 0 then 1 else -1
+              a3 + sgn * c00 * c01 * c10 * c11) a2) a1) a0) a =
+      L.foldl (fun s w00 => s + pRow m00 m01 m10 m11 w00) a := by
+    intro L
+    induction L with
+    | nil => intro a; rfl
+    | cons w00 ws ih =>
+      intro a
+      simp only [List.foldl_cons]
+      rw [ih]
+      congr 1
+      exact hrow w00 a
+  exact hcongr (List.range (m00 + 1)) 0
+
+private theorem pRow_3223_0 : pRow 3 2 2 3 0 = 56 := by rfl
+private theorem pRow_3223_1 : pRow 3 2 2 3 1 = 168 := by rfl
+private theorem pRow_3223_2 : pRow 3 2 2 3 2 = 168 := by rfl
+private theorem pRow_3223_3 : pRow 3 2 2 3 3 = 56 := by rfl
+
+theorem maj5_bias_3223_eq : parityBias5RegBip 3 2 2 3 = 448 := by
+  rw [pBias_eq_rows, show List.range 4 = [0, 1, 2, 3] from rfl]
+  simp only [List.foldl_cons, List.foldl_nil, pRow_3223_0, pRow_3223_1, pRow_3223_2, pRow_3223_3]
+  decide
+
+private theorem pRow_4114_0 : pRow 4 1 1 4 0 = 40 := by rfl
+private theorem pRow_4114_1 : pRow 4 1 1 4 1 = 160 := by rfl
+private theorem pRow_4114_2 : pRow 4 1 1 4 2 = 144 := by rfl
+private theorem pRow_4114_3 : pRow 4 1 1 4 3 = 160 := by rfl
+private theorem pRow_4114_4 : pRow 4 1 1 4 4 = 40 := by rfl
+
+theorem maj5_bias_4114_eq : parityBias5RegBip 4 1 1 4 = 544 := by
+  rw [pBias_eq_rows, show List.range 5 = [0, 1, 2, 3, 4] from rfl]
+  simp only [List.foldl_cons, List.foldl_nil, pRow_4114_0, pRow_4114_1, pRow_4114_2, pRow_4114_3, pRow_4114_4]
+  decide
 
 theorem maj5_topology_dependence_semantic :
-    parityBias5RegBip 3 2 2 3 ≠ parityBias5RegBip 4 1 1 4 := by decide
+    parityBias5RegBip 3 2 2 3 ≠ parityBias5RegBip 4 1 1 4 := by
+  rw [maj5_bias_3223_eq, maj5_bias_4114_eq]
+  decide
 
 #print axioms maj5_fourier_id
 #print axioms maj5_bias_3223_eq

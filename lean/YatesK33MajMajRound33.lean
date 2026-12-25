@@ -95,7 +95,55 @@ def k33CountAt (k : Nat) : Nat :=
 def enumK33Dist : List Nat :=
   [k33CountAt 0, k33CountAt 1, k33CountAt 2, k33CountAt 3, k33CountAt 4, k33CountAt 5, k33CountAt 6]
 
-theorem k33_spectrum_from_enum : enumK33Dist = k33Dist := by decide
+private theorem k33CountAt_eq_chunks (k : Nat) :
+    k33CountAt k =
+      ((List.range 16).map fun b =>
+        (List.range 32).foldl (fun acc r =>
+          if k33SatCount (b * 32 + r) == k then acc + 1 else acc) 0).foldl (· + ·) 0 := by
+  have hstep : ∀ (n lo : Nat) (acc : Nat),
+      (List.range n).foldl (fun a r => if k33SatCount (lo + r) == k then a + 1 else a) acc =
+        acc + (List.range n).foldl (fun a r => if k33SatCount (lo + r) == k then a + 1 else a) 0 := by
+    intro n
+    induction n with
+    | zero => intro lo acc; simp
+    | succ n ih =>
+      intro lo acc
+      simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+      rw [ih lo acc, ih lo 0]
+      split <;> omega
+  have hsplit : ∀ (m : Nat),
+      (List.range (m * 32)).foldl (fun a x => if k33SatCount x == k then a + 1 else a) 0 =
+        ((List.range m).map fun b =>
+          (List.range 32).foldl (fun a r =>
+            if k33SatCount (b * 32 + r) == k then a + 1 else a) 0).foldl (· + ·) 0 := by
+    intro m
+    induction m with
+    | zero => rfl
+    | succ m ih =>
+      have hlen : (m + 1) * 32 = m * 32 + 32 := Nat.succ_mul m 32
+      have hrange : ∀ (p q : Nat),
+          List.range (p + q) = List.range p ++ (List.range q).map (p + ·) := by
+        intro p q
+        induction q with
+        | zero => simp
+        | succ q ihq =>
+          rw [Nat.add_succ, List.range_succ, ihq, List.range_succ, List.map_append,
+              List.map_singleton, List.append_assoc]
+      rw [hlen, hrange (m * 32) 32, List.foldl_append, List.foldl_map]
+      rw [hstep 32 (m * 32), ih]
+      simp [List.range_succ, List.map_append, List.foldl_append]
+  unfold k33CountAt
+  exact hsplit 16
+
+theorem k33_spectrum_from_enum : enumK33Dist = k33Dist := by
+  have hc0 : k33CountAt 0 = 34 := by rw [k33CountAt_eq_chunks]; rfl
+  have hc1 : k33CountAt 1 = 60 := by rw [k33CountAt_eq_chunks]; rfl
+  have hc2 : k33CountAt 2 = 126 := by rw [k33CountAt_eq_chunks]; rfl
+  have hc3 : k33CountAt 3 = 72 := by rw [k33CountAt_eq_chunks]; rfl
+  have hc4 : k33CountAt 4 = 126 := by rw [k33CountAt_eq_chunks]; rfl
+  have hc5 : k33CountAt 5 = 60 := by rw [k33CountAt_eq_chunks]; rfl
+  have hc6 : k33CountAt 6 = 34 := by rw [k33CountAt_eq_chunks]; rfl
+  simp only [enumK33Dist, k33Dist, hc0, hc1, hc2, hc3, hc4, hc5, hc6]
 
 #print axioms YatesK33MajMajRound33.k33_spectrum_from_enum
 

@@ -127,10 +127,14 @@ theorem tr3_scale (c : Int) (A : Mat3) :
 
 theorem tr3_Msym_step (k : Nat) :
     tr3 (pow3 Msym (k + 3)) = -8 * tr3 (pow3 Msym k) := by
+  have hfun : ∀ (A B C : Mat3), mul3 (mul3 A B) C = mul3 A (mul3 B C) :=
+    fun A B C => funext fun a => funext fun b => mul3_assoc A B C a b
   have h1 : ∀ i j, pow3 Msym (k + 3) i j =
       mul3 (mul3 Msym (mul3 Msym Msym)) (pow3 Msym k) i j := by
     intro i j
-    simp [pow3, mul3_assoc]
+    change mul3 Msym (mul3 Msym (mul3 Msym (pow3 Msym k))) i j =
+      mul3 (mul3 Msym (mul3 Msym Msym)) (pow3 Msym k) i j
+    rw [← hfun Msym Msym (pow3 Msym k), ← hfun Msym (mul3 Msym Msym) (pow3 Msym k)]
   have h2 : ∀ i j, pow3 Msym (k + 3) i j = scale3 (-8) (pow3 Msym k) i j := by
     intro i j
     rw [h1 i j, pow3_mul_eq _ _ Msym_cube (pow3 Msym k) i j]
